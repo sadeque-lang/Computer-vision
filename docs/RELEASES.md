@@ -41,15 +41,6 @@ Early builds can be unsigned:
 
 Never commit signing keys, passwords, API tokens, camera samples, or personal recordings.
 
-## Reliability gates
+## Licensing boundary
 
-Before a Stable tag is accepted:
-1. CI tests pass.
-2. Windows packaging succeeds on hosted Windows runner.
-3. Android packaging succeeds on hosted Linux runner, if that platform is included in the release.
-4. Dependency and third-party license inventory is current.
-5. Release notes and known issues are documented.
-6. Device acceptance checklist is completed for camera/OBS or Android camera lifecycle.
-7. No unverified accuracy claims are made.
-
-CI proves that code builds and automated tests pass; it does not prove hardware camera compatibility.
+The repository's Apache-2.0 license covers the original foundation/documentation and files without a more specific notice. The existing It's Giving source archive carries a separate MIT license and copyright notice; preserve it when importing that source. Model files, datasets, and bundled assets need a per-item provenance/license review before public redistribution.
