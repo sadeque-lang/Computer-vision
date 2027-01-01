@@ -16,15 +16,27 @@ Deliver a highly configurable application with:
 
 A shared Python core is the preferred starting point, not an assumption that every desktop dependency will run on Android. Platform-specific adapters may be required.
 
+## Release channels
+
+This project maintains two intentionally separate release tracks:
+
+- **Stable** — reviewed, tested, versioned releases. Only approved code is published here.
+- **Beta** — opt-in preview builds for testing newer features and fixes. Beta may contain regressions and must not be treated as production-ready.
+
+GitHub Actions is the planned build and delivery system. Windows packaging runs on GitHub-hosted Windows runners; Android packaging runs on GitHub-hosted Linux runners. Build artifacts and release publication are automated. Local hardware testing remains necessary for camera, OBS, and device-specific acceptance.
+
+See [release and CI policy](docs/RELEASES.md).
+
 ## Project status
 
-The repository was created as an empty repository and is being initialized. Previous work exists in separate uploaded project archives and earlier development branches; it will be imported deliberately after an inventory and license/dependency review.
+The repository foundation and initial architecture/research documents are under review. The existing app source has not yet been imported into this repository; it will be imported after an inventory and license/dependency review.
 
 See:
 - [Project roadmap](docs/ROADMAP.md)
 - [Completed work and baseline](docs/STATUS.md)
 - [Architecture and implementation plan](docs/ARCHITECTURE.md)
 - [Similar projects and technical research](docs/RESEARCH.md)
+- [Release tracks and GitHub Actions](docs/RELEASES.md)
 - [Security, privacy, and responsible-use warning](SECURITY.md)
 - [Contribution and development workflow](CONTRIBUTING.md)
 
@@ -38,4 +50,4 @@ Open source does not mean risk-free. See [SECURITY.md](SECURITY.md).
 
 ## License
 
-A repository-wide license has not yet been selected. Existing third-party code, model weights, datasets, and assets must be checked individually before redistribution. Do not assume that all materials can be relicensed under one license.
+Original project code and documentation are licensed under [Apache License 2.0](LICENSE), unless a file or directory states otherwise. Third-party code, model weights, datasets, fonts, and assets retain their own licenses and must be reviewed individually before redistribution. See the third-party notices/provenance records before using bundled material.
