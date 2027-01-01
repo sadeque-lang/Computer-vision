@@ -1,4 +1,5 @@
 import pytest
+
 from itsgiving.core.config import AppConfig
 from itsgiving.core.gating import GestureGate
 from itsgiving.core.models import GestureCandidate, HandObservation, Landmark
