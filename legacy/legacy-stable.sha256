@@ -1,0 +1,5 @@
+Legacy Stable source archive SHA-256
+
+43fb98f806d05d4e0e627ffa5f79b9e8a4352f63c794be41826235e11b193a48  itsgiving-legacy-stable-source.zip
+
+Archive is a media-free source package. It excludes assets/, models/, config/calibration/custom-gesture data, .venv, and bytecode.
