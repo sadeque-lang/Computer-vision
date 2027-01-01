@@ -1,113 +1,98 @@
-name: Legacy Stable Windows package
-# Re-trigger after registering this workflow on the default branch.
+name: Legacy Stable Windows build
 
 on:
   push:
     branches:
       - legacy-stable
     paths:
-      - 'legacy/app/**'
-      - 'legacy/LICENSE'
-      - 'legacy/THIRD_PARTY_NOTICES.md'
-      - '.github/workflows/legacy-stable-windows.yml'
+      - "legacy/app/**"
+      - "legacy/LICENSE"
+      - "legacy/THIRD_PARTY_NOTICES.md"
+      - ".github/workflows/legacy-stable-windows.yml"
   workflow_dispatch:
-    inputs:
-      release_tag:
-        description: Immutable legacy release tag
-        required: true
-        default: legacy-v1.0.0
-      publish_release:
-        description: Publish a GitHub Release after a successful build
-        type: boolean
-        required: true
-        default: true
 
 permissions:
-  contents: write
-
-concurrency:
-  group: legacy-stable-release
-  cancel-in-progress: false
+  contents: read
 
 jobs:
   build-windows:
+    name: Build Windows x64 package
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
-      - name: Check out legacy branch
+      - name: Checkout isolated legacy source
         uses: actions/checkout@v4
         with:
           ref: legacy-stable
 
-      - name: Verify media-free source is present
+      - name: Validate release inputs
         shell: pwsh
         run: |
           $required = @(
-            'legacy/app/its_giving_v2.py',
-            'legacy/app/requirements.txt',
-            'legacy/LICENSE',
-            'legacy/THIRD_PARTY_NOTICES.md'
+            "legacy/app/its_giving_v2.py",
+            "legacy/app/requirements.txt",
+            "legacy/LICENSE",
+            "legacy/THIRD_PARTY_NOTICES.md"
           )
-          foreach ($path in $required) { if (!(Test-Path $path)) { throw "Required release input missing: $path" } }
-          $privateOrGenerated = @(
-            'legacy/app/assets',
-            'legacy/app/models',
-            'legacy/app/.venv',
-            'legacy/app/config.json',
-            'legacy/app/calibration.json',
-            'legacy/app/custom_gestures.json'
+          foreach ($path in $required) {
+            if (!(Test-Path $path)) { throw "Required file missing: $path" }
+          }
+          $blocked = @(
+            "legacy/app/assets",
+            "legacy/app/models",
+            "legacy/app/.venv",
+            "legacy/app/config.json",
+            "legacy/app/calibration.json",
+            "legacy/app/custom_gestures.json"
           )
-          foreach ($path in $privateOrGenerated) {
-            if (Test-Path $path) { throw "Private, generated, or bundled runtime data must not be packaged: $path" }
+          foreach ($path in $blocked) {
+            if (Test-Path $path) { throw "Private/generated content must not be packaged: $path" }
           }
 
-      - name: Set up Python
+      - name: Set up Python 3.12 x64
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
           architecture: x64
-          cache: pip
-          cache-dependency-path: legacy/app/requirements.txt
 
-      - name: Install app and packaging dependencies
+      - name: Install dependencies
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r legacy/app/requirements.txt
-          python -m pip install 'pyinstaller>=6.10,<7'
+          python -m pip install "pyinstaller>=6.10,<7"
 
-      - name: Build Windows application
+      - name: Build executable
         shell: pwsh
         run: |
           Set-Location legacy/app
-          pyinstaller --noconfirm --clean --onedir --windowed --name 'ItsGiving-Legacy-Stable' --collect-all mediapipe --collect-all cv2 --collect-all pystray --hidden-import 'PIL.ImageTk' --hidden-import tkinter its_giving_v2.py
-          if (!(Test-Path 'dist/ItsGiving-Legacy-Stable/ItsGiving-Legacy-Stable.exe')) { throw 'PyInstaller did not produce the expected executable.' }
+          pyinstaller --noconfirm --clean --onedir --windowed --name "ItsGiving-Legacy-Stable" --collect-all mediapipe --collect-all cv2 --collect-all pystray --hidden-import "PIL.ImageTk" --hidden-import tkinter its_giving_v2.py
+          if (!(Test-Path "dist/ItsGiving-Legacy-Stable/ItsGiving-Legacy-Stable.exe")) {
+            throw "PyInstaller did not produce the expected executable."
+          }
 
-      - name: Assemble media-free distribution
+      - name: Assemble and scan distribution
         shell: pwsh
         run: |
-          $out = 'Legacy-Stable-Windows'
+          $out = "Legacy-Stable-Windows"
           New-Item -ItemType Directory -Force $out | Out-Null
-          Copy-Item 'legacy/app/dist/ItsGiving-Legacy-Stable/*' $out -Recurse -Force
-          Copy-Item 'legacy/LICENSE' "$out/LICENSE"
-          Copy-Item 'legacy/THIRD_PARTY_NOTICES.md' "$out/THIRD_PARTY_NOTICES.md"
-          @'
-It's Giving - Legacy Stable
+          Copy-Item "legacy/app/dist/ItsGiving-Legacy-Stable/*" $out -Recurse -Force
+          Copy-Item "legacy/LICENSE" "$out/LICENSE"
+          Copy-Item "legacy/THIRD_PARTY_NOTICES.md" "$out/THIRD_PARTY_NOTICES.md"
+          @"
+          It's Giving - Legacy Stable
 
-Run ItsGiving-Legacy-Stable.exe from this folder.
-On first launch the application downloads its MediaPipe task models.
-No reaction images or GIFs are included. Add your own reaction media
-using the application's settings. Absolute Cinema is excluded.
-
-This is a legacy build. Webcam, tray, inference and OBS Virtual Camera
-behavior require validation on the target Windows PC.
-'@ | Set-Content "$out/README.txt" -Encoding UTF8
+          Run ItsGiving-Legacy-Stable.exe from this folder.
+          On first launch the application downloads its MediaPipe task models.
+          No reaction images or GIFs are included; add your own media.
+          This legacy build still requires validation on the target Windows PC.
+          "@ | Set-Content "$out/README.txt" -Encoding UTF8
           $forbidden = Get-ChildItem $out -Recurse -File | Where-Object { $_.Extension -match '^\.(png|jpe?g|webp|gif|bmp|task)$' }
-          if ($forbidden) { throw 'Unexpected image/GIF/model file found in release package.' }
-          Compress-Archive -Path "$out/*" -DestinationPath 'ItsGiving-Legacy-Stable-Windows-x64.zip' -Force
-          Get-FileHash 'ItsGiving-Legacy-Stable-Windows-x64.zip' -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  ItsGiving-Legacy-Stable-Windows-x64.zip" } | Set-Content 'SHA256SUMS.txt'
+          if ($forbidden) { throw "Unexpected media or model file found in package." }
+          Compress-Archive -Path "$out/*" -DestinationPath "ItsGiving-Legacy-Stable-Windows-x64.zip" -Force
+          Get-FileHash "ItsGiving-Legacy-Stable-Windows-x64.zip" -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  ItsGiving-Legacy-Stable-Windows-x64.zip" } | Set-Content "SHA256SUMS.txt"
 
-      - name: Upload build artifact
+      - name: Upload Windows package
         uses: actions/upload-artifact@v4
         with:
           name: ItsGiving-Legacy-Stable-Windows-x64
@@ -116,12 +101,3 @@ behavior require validation on the target Windows PC.
             SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
-
-      - name: Publish GitHub Release
-        if: ${{ inputs.publish_release }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.release_tag }}
-        shell: pwsh
-        run: |
-          gh release create "$env:RELEASE_TAG" 'ItsGiving-Legacy-Stable-Windows-x64.zip' 'SHA256SUMS.txt' --repo "$env:GITHUB_REPOSITORY" --title "It's Giving - Legacy Stable (Windows x64)" --notes 'One-time legacy Windows package. Reaction media, including Absolute Cinema, is excluded. Users supply their own images/GIFs. See included LICENSE and THIRD_PARTY_NOTICES.md. Hardware/OBS acceptance remains unverified.'
