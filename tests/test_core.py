@@ -32,7 +32,9 @@ def test_gate_resets_on_low_confidence_or_changed_gesture():
 def test_gate_applies_cooldown():
     gate = GestureGate(required_frames=1, cooldown_ms=500)
     assert gate.update(candidate(100)) is not None
+    gate.update(None)  # release/re-arm before testing the cooldown
     assert gate.update(candidate(200)) is None
+    gate.update(None)
     assert gate.update(candidate(650)) is not None
 
 def test_config_rejects_invalid_delay():
