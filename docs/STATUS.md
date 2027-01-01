@@ -35,3 +35,14 @@ The prior It's Giving archive contains an MIT license naming Gazi (2026), and Vi
 4. Add CI for lint/tests, then platform package workflows as source entry points are implemented.
 5. Publish the first Beta artifact; gather device testing feedback.
 6. Promote to Stable only after explicit user approval of the tested Beta tag.
+
+
+## Beta branch implementation started
+
+- Long-lived `beta` branch created from the merged clean-room foundation.
+- Added initial platform-neutral Python package under `src/itsgiving/core`.
+- Added validated hand/gesture data contracts, basic app configuration validation, and a temporal gesture stability gate with release/re-arm behavior.
+- Added six deterministic unit tests covering landmark count, stability, confidence reset, cooldown, held-gesture suppression, and config validation.
+- Added cross-platform GitHub Actions CI for Python 3.12 on Ubuntu and Windows.
+- These are initial domain-core tests only; camera inference, UI, OBS, EXE packaging, and Android are not implemented yet.
+- The workflow file is committed, but no successful GitHub Actions run has yet been verified.
