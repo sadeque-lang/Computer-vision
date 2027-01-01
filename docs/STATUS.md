@@ -64,3 +64,14 @@ These are geometry/unit tests only. They do **not** demonstrate camera accuracy,
 4. Reconcile package versions and establish clean install instructions.
 5. Add CI tests and platform packaging workflows against the real app entry points.
 6. Start an Android proof of concept on a physical device and select the stack based on verified camera/inference compatibility.
+
+
+## Uploaded archive verification (2027-01-01)
+
+- The merged It's Giving source archive was extracted in the audit workspace.
+- `python -m compileall` completed successfully for the extracted app tree.
+- The four included hand-gesture unit tests passed (peace, point, open palm, invalid landmark count).
+- These checks do not exercise a webcam, MediaPipe model inference, the Windows GUI/tray, OBS virtual-camera output, or Android.
+- The app archive contains its own MIT license (Copyright (c) 2026 Gazi); preserve it with the app source.
+- The separate Virtual Hand Clone archive contains an MIT license (Copyright (c) 2024 Florian Trautweiler). Its Python hand-tracking code can be used as a reference with attribution; its bundled virtual environment, caches, Godot generated files, and packaged dependencies must not be imported.
+- Model and media files need individual redistribution/provenance review. In particular, do not publish task-model binaries or custom calibration data until their origin and redistribution terms are confirmed.
