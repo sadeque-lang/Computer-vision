@@ -1,0 +1,109 @@
+name: Legacy Stable Windows package
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Immutable legacy release tag
+        required: true
+        default: legacy-v1.0.0
+      publish_release:
+        description: Publish a GitHub Release after a successful build
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: legacy-stable-release
+  cancel-in-progress: false
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out legacy branch
+        uses: actions/checkout@v4
+        with:
+          ref: legacy-stable
+
+      - name: Verify media-free source is present
+        shell: pwsh
+        run: |
+          $required = @(
+            'legacy/app/its_giving_v2.py',
+            'legacy/app/requirements.txt',
+            'legacy/LICENSE',
+            'legacy/THIRD_PARTY_NOTICES.md'
+          )
+          foreach ($path in $required) { if (!(Test-Path $path)) { throw "Required release input missing: $path" } }
+          if (Test-Path 'legacy/app/assets') { throw 'Reaction assets directory must not be packaged.' }
+          if (Test-Path 'legacy/app/models') { throw 'Model weights must not be packaged.' }
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+          cache: pip
+          cache-dependency-path: legacy/app/requirements.txt
+
+      - name: Install app and packaging dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r legacy/app/requirements.txt
+          python -m pip install 'pyinstaller>=6.10,<7'
+
+      - name: Build Windows application
+        shell: pwsh
+        run: |
+          Set-Location legacy/app
+          pyinstaller --noconfirm --clean --onedir --windowed --name 'ItsGiving-Legacy-Stable' --collect-all mediapipe --collect-all cv2 --collect-all pystray --hidden-import 'PIL.ImageTk' --hidden-import tkinter its_giving_v2.py
+          if (!(Test-Path 'dist/ItsGiving-Legacy-Stable/ItsGiving-Legacy-Stable.exe')) { throw 'PyInstaller did not produce the expected executable.' }
+
+      - name: Assemble media-free distribution
+        shell: pwsh
+        run: |
+          $out = 'Legacy-Stable-Windows'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item 'legacy/app/dist/ItsGiving-Legacy-Stable/*' $out -Recurse -Force
+          Copy-Item 'legacy/LICENSE' "$out/LICENSE"
+          Copy-Item 'legacy/THIRD_PARTY_NOTICES.md' "$out/THIRD_PARTY_NOTICES.md"
+          @'
+It's Giving - Legacy Stable
+
+Run ItsGiving-Legacy-Stable.exe from this folder.
+On first launch the application downloads its MediaPipe task models.
+No reaction images or GIFs are included. Add your own reaction media
+using the application's settings. Absolute Cinema is excluded.
+
+This is a legacy build. Webcam, tray, inference and OBS Virtual Camera
+behavior require validation on the target Windows PC.
+'@ | Set-Content "$out/README.txt" -Encoding UTF8
+          $forbidden = Get-ChildItem $out -Recurse -File | Where-Object { $_.Extension -match '^\.(png|jpe?g|webp|gif|bmp|task)$' }
+          if ($forbidden) { throw 'Unexpected image/GIF/model file found in release package.' }
+          Compress-Archive -Path "$out/*" -DestinationPath 'ItsGiving-Legacy-Stable-Windows-x64.zip' -Force
+          Get-FileHash 'ItsGiving-Legacy-Stable-Windows-x64.zip' -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  ItsGiving-Legacy-Stable-Windows-x64.zip" } | Set-Content 'SHA256SUMS.txt'
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ItsGiving-Legacy-Stable-Windows-x64
+          path: |
+            ItsGiving-Legacy-Stable-Windows-x64.zip
+            SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.publish_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        shell: pwsh
+        run: |
+          gh release create "$env:RELEASE_TAG" 'ItsGiving-Legacy-Stable-Windows-x64.zip' 'SHA256SUMS.txt' --repo "$env:GITHUB_REPOSITORY" --title "It's Giving - Legacy Stable (Windows x64)" --notes 'One-time legacy Windows package. Reaction media, including Absolute Cinema, is excluded. Users supply their own images/GIFs. See included LICENSE and THIRD_PARTY_NOTICES.md. Hardware/OBS acceptance remains unverified.'
