@@ -2,93 +2,78 @@
 
 ## North-star outcome
 
-A configurable personal computer-vision app that can be built as a Windows `.exe` and, where feature parity is technically realistic, an Android `.apk`.
+A reliable, configurable computer-vision application distributed as a Windows `.exe` and an Android `.apk`. V1 prioritizes a dependable subset of features over desktop/mobile feature parity.
 
-**Primary app:** It's Giving.  
-**Reference implementation:** existing Python/Windows build.  
-**Hand-tracking donor/reference:** Virtual Hand Clone (full 21-landmark tracking concepts).
+**Product:** It's Giving — clean-room reimplementation.  
+**Source policy:** prior archives and public projects are requirements/research references only. No source code, model files, calibration data, or media assets will be copied from them.
 
-## 1. Product goals
+## Product goals
 
-- Personal-use-first, open-source project with clear warnings and consent-first defaults.
-- Configurable camera source, output dimensions, preview dimensions, gesture thresholds, smoothing, cooldowns, reaction delay, assets, and gesture-to-reaction mapping.
-- Custom gesture capture/calibration with examples, validation, and easy removal/export.
-- Multiple hands, handedness, full landmark access, static poses, and eventually motion gestures.
-- Stable Windows virtual-camera output for OBS and other compatible applications.
-- Android camera-based experience with a mobile-appropriate UI and supported feature set.
-- Reproducible packaging, dependency locks, automated tests, performance benchmarks, and signed release artifacts.
+- Consent-first local camera processing with a visible active indicator and stop control.
+- Configurable camera source, preview/output dimensions, thresholds, smoothing, cooldowns, reaction delay, and gesture-to-reaction mapping.
+- Custom gesture capture/calibration with validation and user-controlled deletion/export.
+- Multi-hand landmark support where validated; static gestures first, motion gestures after evaluation.
+- Windows OBS virtual-camera output.
+- Android camera app with a smaller, validated V1 scope.
+- Reproducible GitHub Actions builds, automated tests, third-party notices, and documented release gates.
 
-## 2. Work phases
+## Phases
 
-### Phase 0 — Repository foundation
+### Phase 0 — Governance and clean-room foundation
 - [x] Create dedicated public repository.
-- [x] Establish initial project purpose and safety warning.
-- [ ] Merge foundational documentation through a reviewed PR.
-- [ ] Import the existing It's Giving baseline and the Virtual Hand Clone reference selectively.
-- [ ] Add license inventory, dependency inventory, and asset/model provenance.
+- [x] Establish product purpose and safety scope.
+- [x] Select Apache-2.0 for original clean-room project code/docs.
+- [x] Define Beta-first and user-approved Stable promotion policy.
+- [ ] Merge reviewed foundation docs.
+- [ ] Add clean-room development log and feature acceptance specifications.
+- [ ] Establish third-party dependency/model/asset approval register.
 
-### Phase 1 — Baseline audit and stabilization
-- [ ] Run the existing app from a clean Windows environment.
-- [ ] Inventory modules, dependencies, model files, assets, config, and build scripts.
-- [ ] Reproduce webcam capture, tracking, gesture decisions, reaction rendering, and OBS output.
-- [ ] Record known bugs and create a reproducible test checklist.
-- [ ] Remove bundled virtual environments, caches, generated binaries, duplicate assets, and secrets from source control.
-- [ ] Lock a compatible dependency set and test supported Python versions.
+### Phase 1 — Requirements and architecture
+- [ ] Convert prior product behavior into independent, testable requirements.
+- [ ] Define platform-neutral frame, landmark, gesture, reaction, and configuration contracts.
+- [ ] Choose Windows UI/camera/inference stack based on compatibility tests.
+- [ ] Prototype Android camera/inference on a supported API level and device matrix.
+- [ ] Define privacy, performance, and accuracy measurement protocols.
 
-### Phase 2 — Modular core
-- [ ] Separate camera input, landmark inference, gesture classification, temporal filtering, reaction routing, asset loading, output, and UI.
-- [ ] Define typed data contracts for frames, landmarks, gestures, confidence, timestamps, and events.
-- [ ] Keep platform-specific camera/output adapters outside the gesture engine.
-- [ ] Make all user-facing behavior configurable with safe defaults.
+### Phase 2 — Windows Beta foundation
+- [ ] Build camera capture and preview pipeline.
+- [ ] Implement platform-neutral gesture/event pipeline.
+- [ ] Implement virtual-camera adapter and validate OBS interoperability.
+- [ ] Implement configurable reaction rendering and scheduling.
+- [ ] Add settings validation, migrations, and recovery.
+- [ ] Add custom gesture capture only after baseline gesture stability is measured.
+- [ ] Package EXE on a GitHub-hosted Windows runner.
 
-### Phase 3 — Gesture system
-- [ ] Preserve full 21-point landmarks and handedness for each detected hand.
-- [ ] Add rotation/scale-normalized features and world-landmark support where useful.
-- [ ] Add configurable static gestures and user-calibrated gesture prototypes.
-- [ ] Add temporal smoothing, hysteresis, cooldowns, confidence thresholds, and false-trigger suppression.
-- [ ] Add motion gestures using landmark histories and a lightweight temporal classifier.
-- [ ] Build a consent-based local evaluation set and report per-class precision, recall, F1, false activations, and latency.
+### Phase 3 — Android Beta foundation
+- [ ] Build a native or otherwise proven camera lifecycle and inference prototype.
+- [ ] Implement the reliable V1 subset (camera, landmark inference, core gestures, reactions, settings).
+- [ ] Test orientation, rotation, permissions, foreground/background, thermal behavior, and supported devices.
+- [ ] Package debug APK on a GitHub-hosted Linux runner.
 
-### Phase 4 — Windows desktop
-- [ ] Preserve existing native-style app behavior and settings.
-- [ ] Keep preview resizing independent from fixed virtual-camera output resolution.
-- [ ] Support minimize-to-tray and pause/resume tracking without stopping output.
-- [ ] Verify OBS and target applications can open the virtual camera.
-- [ ] Build a clean installer/portable package and test on a second Windows machine.
+### Phase 4 — Reliability and evaluation
+- [ ] Unit tests for geometry, normalization, event state machine, scheduling, and config.
+- [ ] Recorded test vectors that contain no identifiable people, or consented and locally retained samples.
+- [ ] Held-out evaluation with per-class precision, recall, F1, false activations, and latency.
+- [ ] Stress tests for frame drops, bounded queues, and resource use.
+- [ ] Dependency/license/SBOM checks and privacy review.
 
-### Phase 5 — Android feasibility and app
-- [ ] Prototype camera capture and MediaPipe Tasks on a physical Android device.
-- [ ] Choose the Android UI and packaging stack based on camera/inference compatibility, not familiarity alone.
-- [ ] Implement mobile camera permissions, lifecycle, thermal/performance handling, and local settings.
-- [ ] Decide whether to share Python modules, use a native Kotlin inference/UI layer, or combine them.
-- [ ] Produce debug APK first; only then add release signing and reproducible builds.
+### Phase 5 — Beta acceptance and Stable promotion
+- [ ] Publish versioned Beta artifacts and notes.
+- [ ] Collect user testing feedback and fix blocking defects.
+- [ ] User confirms a specific Beta version tag is usable.
+- [ ] Freeze that exact source commit for Stable; rerun all release checks.
+- [ ] Publish a separate Stable version tag and release.
+- [ ] Continue new development on Beta; never silently move or overwrite a Stable tag.
 
-### Phase 6 — Release quality
-- [ ] CI for lint, unit tests, packaging smoke tests, and dependency/security checks.
-- [ ] Windows release build on Windows CI runner; Android build on Linux runner.
-- [ ] Software bill of materials and third-party license notices.
-- [ ] Privacy/security review, threat model, and user-facing warnings.
-- [ ] Versioned releases, changelog, rollback instructions, and crash diagnostics with privacy-safe defaults.
+## Definition of done
 
-## 3. Definition of done
+A platform release must pass clean install, permissions, camera open/close/recovery, normal lighting/movement tests, no uncontrolled repeated triggers, settings save/load/recovery, asset failure handling, performance measurements, and documentation/license notices. Windows additionally requires OBS virtual-camera validation; Android requires lifecycle/rotation/background/thermal tests.
 
-A release is not "done" merely because it starts. Each platform must pass:
-- Clean install and first-run permission flow.
-- Camera open/close and recovery after device loss.
-- Stable inference under normal lighting and movement.
-- No uncontrolled repeated gesture triggers.
-- Config save/load and recovery from invalid config.
-- Correct asset loading and graceful missing-asset behavior.
-- Performance measurements on documented hardware.
-- Windows: OBS virtual-camera interoperability.
-- Android: lifecycle, rotation, background/foreground, thermal, and permission checks.
-- Documentation, license notices, and safety warnings.
-
-## 4. Explicit non-goals for the first release
+## Explicit non-goals
 
 - Facial identification or person tracking.
 - Cloud upload of camera frames by default.
 - Hidden/stealth recording or monitoring.
-- Gesture-based security/authentication.
-- Safety-critical device control.
-- Claiming a 1–5% error rate without a statistically meaningful, documented evaluation.
+- Gesture-based authentication/access control.
+- Safety-critical control.
+- Numerical accuracy claims without a representative, documented evaluation.
