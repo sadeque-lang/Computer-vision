@@ -6,24 +6,38 @@ Last reviewed: 2027-01-01
 
 - Dedicated repository: `sadeque-lang/Computer-vision`.
 - Public repository, default branch `main`.
-- The repository was empty at first connection. A minimal project README has been committed to initialize it.
-- Foundational documentation is being prepared on `docs/project-foundation` for review before merging.
-- Earlier project work lives in separate archives and an earlier repository/workstream. It is not yet imported into this repository.
+- Foundation PR #1 is open as a draft and has not been merged.
+- The repository is being built around the primary application, It's Giving.
+- Original code archives are available in the working session; source import is still pending review and a dedicated PR.
+- **Selected license:** Apache License 2.0 for original project code and documentation. Third-party code, model weights, datasets, and assets require separate provenance/license review.
+- **Release channels:** Stable and Beta.
+- **Build system:** GitHub Actions on hosted runners; no user-managed PC or VM is required for CI packaging.
 
 ## Existing application work (from prior project audit)
 
 | Component | What exists | Validation status |
 |---|---|---|
-| It's Giving | Python desktop application, intended as the primary product | Source archive inspected; full clean-machine acceptance test pending |
+| It's Giving | Python desktop application, intended as the primary product | Source archive available; clean-machine acceptance test pending |
 | Hand inference | MediaPipe Tasks hand tracking, configured for up to two hands | Existing code inspected |
-| Landmark data | MediaPipe provides full 21-point hand landmarks and handedness | Confirmed in the reference integration |
-| Static gesture classifier | First geometry-based classifier added in a local working copy | Synthetic unit tests passed; webcam robustness not measured |
-| Reaction mapping | Configurable gesture-to-existing-reaction mapping in local working copy | Code path implemented; full UI/config acceptance pending |
-| Custom gesture calibration | Existing custom gesture flow and prototype data in the prior app | Needs end-to-end regression testing |
+| Landmark data | Full 21-point hand landmarks and handedness | Confirmed in reference integration |
+| Static gesture classifier | Geometry-based classifier in a local working copy | Four synthetic tests and Python compilation passed; webcam robustness not measured |
+| Reaction mapping | Configurable gesture-to-reaction mapping in local working copy | Code path implemented; full UI/config acceptance pending |
+| Custom gesture calibration | Existing custom gesture flow and prototype data in prior app | Needs end-to-end regression testing |
 | Camera/OBS output | Existing pyvirtualcam/OpenCV path | Must verify on Windows and in OBS/target apps |
-| Tray and preview behavior | Existing requested behaviors are part of the baseline | Must verify after import |
-| Image handling | Broad Pillow formats and WebP asset optimization were part of previous work | Re-audit actual source and asset pipeline |
+| Tray and preview behavior | Requested behaviors in baseline | Must verify after import |
+| Image handling | Pillow formats and WebP optimization in prior work | Re-audit actual source and asset pipeline |
 | Android | No validated Android build | Not started |
+
+## Release policy decisions
+
+- Stable and Beta are separate channels with separate version labels and release notes.
+- Stable builds are produced from reviewed version tags only.
+- Beta builds are produced from an explicit beta branch or prerelease tag.
+- Pull requests run automated checks; packaging runs only when the relevant platform source and packaging configuration are present.
+- Windows EXE packaging runs on a GitHub-hosted Windows runner.
+- Android APK packaging runs on a GitHub-hosted Linux runner.
+- Unsigned CI artifacts are acceptable for early testing. Public Android release signing and Windows code signing will be configured only when release requirements are finalized.
+- Hardware-dependent camera/OBS/device acceptance is recorded separately; CI success is not proof of camera compatibility.
 
 ## Prior hand-classifier test results
 
@@ -33,17 +47,13 @@ The local working copy had four synthetic tests:
 - Open palm.
 - Invalid landmark count.
 
-The tests passed and Python compilation passed. These are geometry/unit tests only. They do **not** demonstrate camera accuracy, robust rotation invariance, low false-positive rates, or the previously discussed 1–5% error objective.
-
-## External integration status
-
-A previous integration branch and draft PR were created in the broader AI-optimization repository. That work is separate from this dedicated repository. We should import reviewed source and documentation here, not make this new repo depend on the old repo remaining the canonical home.
+These are geometry/unit tests only. They do **not** demonstrate camera accuracy, robust rotation invariance, low false-positive rates, or the previously discussed 1–5% error objective.
 
 ## Immediate next actions
 
-1. Import a clean source snapshot of It's Giving without `.venv`, `.git`, caches, generated files, or personal data.
-2. Import only the relevant Virtual Hand Clone Python reference code/model after license and model provenance checks.
-3. Reconcile package versions and create clean install instructions.
-4. Add tests around landmark normalization, hand orientation, two-hand identity, debounce, and custom calibration.
-5. Establish a Windows acceptance-test checklist before claiming the EXE path is ready.
-6. Start a small Android proof of concept to test actual MediaPipe camera inference and packaging constraints.
+1. Import a clean source snapshot of It's Giving without virtual environments, caches, generated files, secrets, or personal recordings.
+2. Review the existing app's bundled models and assets for licensing/provenance before committing them.
+3. Import only the relevant Virtual Hand Clone reference code/model after its own license and model checks.
+4. Reconcile package versions and establish clean install instructions.
+5. Add CI tests and platform packaging workflows against the real app entry points.
+6. Start an Android proof of concept on a physical device and select the stack based on verified camera/inference compatibility.
