@@ -42,3 +42,11 @@ def test_config_accepts_safe_defaults():
     assert config.output_width == 1280
     assert config.reaction_delay_ms == 250
     assert config.max_hands == 2
+
+def test_gate_does_not_repeat_while_same_gesture_is_held():
+    gate = GestureGate(required_frames=1, cooldown_ms=100)
+    assert gate.update(candidate(100)) is not None
+    assert gate.update(candidate(250)) is None
+    assert gate.update(candidate(500)) is None
+    gate.update(None)  # release/re-arm
+    assert gate.update(candidate(600)) is not None
