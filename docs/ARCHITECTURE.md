@@ -69,9 +69,10 @@ Do not conflate a per-frame prediction with a committed gesture event. This sepa
 
 ### Windows
 - Keep existing Python/OpenCV/MediaPipe/pyvirtualcam architecture initially.
-- Use PyInstaller for Windows packaging, built on Windows CI.
+- Use PyInstaller for Windows packaging, built on a GitHub-hosted Windows runner.
 - Test the exact combination of Python, NumPy, OpenCV, MediaPipe, and virtual-camera dependencies.
 - Treat camera capture and virtual-camera output as independent adapters.
+- Package on CI; validate camera and OBS interoperability on actual Windows hardware before Stable release.
 
 ### Android
 - First validate MediaPipe Tasks and camera inference on a physical device.
@@ -79,6 +80,7 @@ Do not conflate a per-frame prediction with a committed gesture event. This sepa
 - A shared Python core may be possible for some pure logic, but native Android integration may be more reliable for camera, model execution, and UI.
 - Buildozer/python-for-android is an alternative if a Kivy-based Python UI is selected; it is not automatically compatible with every native dependency in the desktop app.
 - Decide after a prototype, not by assuming one packaging tool can turn the existing Windows app into an APK.
+- Package on a GitHub-hosted Linux runner after the Android project is established.
 
 ## Configuration
 
@@ -88,6 +90,13 @@ Use a versioned schema with:
 - Validation and migration between schema versions.
 - Atomic writes and backup recovery.
 - No secrets or private camera frames in config/logs.
+
+## CI and release boundary
+
+- Pull requests run unit tests, static checks, dependency checks, and packaging smoke tests where applicable.
+- Stable builds are tagged, reviewed releases; Beta builds are clearly marked prereleases.
+- CI artifacts are not considered validated releases until platform-specific acceptance checks pass.
+- Build credentials, signing keys, and publishing tokens belong in GitHub Actions secrets or environments, never in source files or logs.
 
 ## Performance and reliability
 
