@@ -14,7 +14,7 @@ This is a personal-use-first open-source computer-vision project. Contributions 
 
 ## Local setup
 
-The exact setup commands will be documented after the source baseline is imported and dependencies are reconciled. Do not install dependencies from the old project archive blindly; it contains historical environment state that must not be treated as a lockfile.
+This is a clean-room implementation. Do not copy code, model weights, datasets, calibration files, or media assets from the earlier archives. Development setup commands will be added with the first independent source modules.
 
 ## Tests
 
