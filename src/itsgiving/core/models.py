@@ -1,8 +1,10 @@
 """Validated data contracts for camera and gesture processing."""
 from __future__ import annotations
+
 from dataclasses import dataclass
 from enum import Enum
 from math import isfinite
+
 
 class Handedness(str, Enum):
     LEFT = "left"
