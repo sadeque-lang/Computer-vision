@@ -1,49 +1,37 @@
-# Current status and completed work
+# Project status
 
 Last reviewed: 2027-01-01
 
-## Repository state
+## Repository and release decisions
 
-- Dedicated repository: `sadeque-lang/Computer-vision`.
-- Public repository, default branch `main`.
-- The repository was empty at first connection. A minimal project README has been committed to initialize it.
-- Foundational documentation is being prepared on `docs/project-foundation` for review before merging.
-- Earlier project work lives in separate archives and an earlier repository/workstream. It is not yet imported into this repository.
+- Repository: `sadeque-lang/Computer-vision` (public; default branch `main`).
+- Product: It's Giving, to be rebuilt independently.
+- License for original clean-room code/docs: Apache-2.0.
+- Release channels: Beta and Stable.
+- Stable promotion requires explicit user confirmation of the exact Beta version tag.
+- Build system: GitHub Actions hosted Windows/Linux runners; no self-hosted PC/VM.
 
-## Existing application work (from prior project audit)
+## Clean-room boundary
 
-| Component | What exists | Validation status |
-|---|---|---|
-| It's Giving | Python desktop application, intended as the primary product | Source archive inspected; full clean-machine acceptance test pending |
-| Hand inference | MediaPipe Tasks hand tracking, configured for up to two hands | Existing code inspected |
-| Landmark data | MediaPipe provides full 21-point hand landmarks and handedness | Confirmed in the reference integration |
-| Static gesture classifier | First geometry-based classifier added in a local working copy | Synthetic unit tests passed; webcam robustness not measured |
-| Reaction mapping | Configurable gesture-to-existing-reaction mapping in local working copy | Code path implemented; full UI/config acceptance pending |
-| Custom gesture calibration | Existing custom gesture flow and prototype data in the prior app | Needs end-to-end regression testing |
-| Camera/OBS output | Existing pyvirtualcam/OpenCV path | Must verify on Windows and in OBS/target apps |
-| Tray and preview behavior | Existing requested behaviors are part of the baseline | Must verify after import |
-| Image handling | Broad Pillow formats and WebP asset optimization were part of previous work | Re-audit actual source and asset pipeline |
-| Android | No validated Android build | Not started |
+The uploaded It's Giving and Virtual Hand Clone archives were inspected only to understand desired behavior, identify technical constraints, and derive requirements. Their source code, model files, calibration data, virtual environments, and media assets are excluded from the new implementation. Public projects are research references only; we will implement independently and record external dependencies/models separately.
 
-## Prior hand-classifier test results
+The prior It's Giving archive contains an MIT license naming Gazi (2026), and Virtual Hand Clone contains its own license. Those licenses are not being used as the license basis for our new code because we are not importing those projects. The prior app's image assets and bundled model files also have not been cleared for redistribution and will not be carried forward.
 
-The local working copy had four synthetic tests:
-- Peace sign.
-- Pointing gesture.
-- Open palm.
-- Invalid landmark count.
+## What is completed
 
-The tests passed and Python compilation passed. These are geometry/unit tests only. They do **not** demonstrate camera accuracy, robust rotation invariance, low false-positive rates, or the previously discussed 1–5% error objective.
+- Repository created and connected.
+- Initial architecture and platform research documented.
+- Product requirements and safety boundaries captured.
+- Prior archive statically inspected for behavior requirements.
+- Prior archive compile/unit checks were historical checks on that separate codebase only; they are not tests of this new implementation.
+- No new application source has yet been written or imported.
+- No EXE/APK build or Stable release exists yet.
 
-## External integration status
+## Immediate next steps
 
-A previous integration branch and draft PR were created in the broader AI-optimization repository. That work is separate from this dedicated repository. We should import reviewed source and documentation here, not make this new repo depend on the old repo remaining the canonical home.
-
-## Immediate next actions
-
-1. Import a clean source snapshot of It's Giving without `.venv`, `.git`, caches, generated files, or personal data.
-2. Import only the relevant Virtual Hand Clone Python reference code/model after license and model provenance checks.
-3. Reconcile package versions and create clean install instructions.
-4. Add tests around landmark normalization, hand orientation, two-hand identity, debounce, and custom calibration.
-5. Establish a Windows acceptance-test checklist before claiming the EXE path is ready.
-6. Start a small Android proof of concept to test actual MediaPipe camera inference and packaging constraints.
+1. Consolidate and merge the clean-room foundation documentation.
+2. Create independent specifications for V1 Windows and Android.
+3. Add the initial testable core (data contracts, gesture event state machine, configuration validation).
+4. Add CI for lint/tests, then platform package workflows as source entry points are implemented.
+5. Publish the first Beta artifact; gather device testing feedback.
+6. Promote to Stable only after explicit user approval of the tested Beta tag.
