@@ -4,8 +4,8 @@ Last reviewed: 2027-01-01
 
 ## Repository and release decisions
 
-- Repository: `sadeque-lang/Computer-vision` (public; default branch `main`).
-- Product: It's Giving, to be rebuilt independently.
+- Repository: `sadeque-lang/GestureVision-Studio` (public; default branch `main`).
+- Product: GestureVision Studio (clean-room implementation), with a separately isolated one-time It's Giving Legacy Stable package.
 - License for original clean-room code/docs: Apache-2.0.
 - Release channels: Beta and Stable.
 - Stable promotion requires explicit user confirmation of the exact Beta version tag.
@@ -46,3 +46,12 @@ The prior It's Giving archive contains an MIT license naming Gazi (2026), and Vi
 - Added cross-platform GitHub Actions CI for Python 3.12 on Ubuntu and Windows.
 - These are initial domain-core tests only; camera inference, UI, OBS, EXE packaging, and Android are not implemented yet.
 - The workflow file is committed, but no successful GitHub Actions run has yet been verified.
+
+
+## Legacy Stable upload and packaging status
+
+- The original Windows app source files are now present under `legacy/app/` on the separate `legacy-stable` branch.
+- The source was uploaded without its local virtual environment, reaction media, calibration/custom-gesture data, or bundled MediaPipe task weights. The full local ZIP contains those items and must not be committed wholesale.
+- The Windows packaging workflow is configured to build on source changes and to reject runtime/personal data folders and files.
+- The latest hosted Windows workflow attempt still failed before producing a usable artifact; no EXE or release is available yet. The workflow run currently exposes no job records through the connected GitHub API, so the precise failure step is not yet confirmed.
+- Legacy Stable retains its separate MIT license and third-party notices. It is not part of the clean-room source tree and is not a Stable promotion of Beta.
