@@ -1,7 +1,10 @@
 """Temporal stability gate for noisy per-frame gesture predictions."""
 from __future__ import annotations
+
 from dataclasses import dataclass
+
 from .models import GestureCandidate, GestureEvent
+
 
 @dataclass(slots=True)
 class GestureGate:
