@@ -1,6 +1,14 @@
 name: Legacy Stable Windows package
 
 on:
+  push:
+    branches:
+      - legacy-stable
+    paths:
+      - 'legacy/app/**'
+      - 'legacy/LICENSE'
+      - 'legacy/THIRD_PARTY_NOTICES.md'
+      - '.github/workflows/legacy-stable-windows.yml'
   workflow_dispatch:
     inputs:
       release_tag:
@@ -40,8 +48,17 @@ jobs:
             'legacy/THIRD_PARTY_NOTICES.md'
           )
           foreach ($path in $required) { if (!(Test-Path $path)) { throw "Required release input missing: $path" } }
-          if (Test-Path 'legacy/app/assets') { throw 'Reaction assets directory must not be packaged.' }
-          if (Test-Path 'legacy/app/models') { throw 'Model weights must not be packaged.' }
+          $privateOrGenerated = @(
+            'legacy/app/assets',
+            'legacy/app/models',
+            'legacy/app/.venv',
+            'legacy/app/config.json',
+            'legacy/app/calibration.json',
+            'legacy/app/custom_gestures.json'
+          )
+          foreach ($path in $privateOrGenerated) {
+            if (Test-Path $path) { throw "Private, generated, or bundled runtime data must not be packaged: $path" }
+          }
 
       - name: Set up Python
         uses: actions/setup-python@v5
