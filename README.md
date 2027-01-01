@@ -50,4 +50,4 @@ Open source does not mean risk-free. See [SECURITY.md](SECURITY.md).
 
 ## License
 
-Original project code and documentation are licensed under [Apache License 2.0](LICENSE), unless a file or directory states otherwise. Third-party code, model weights, datasets, fonts, and assets retain their own licenses and must be reviewed individually before redistribution. See the third-party notices/provenance records before using bundled material.
+The repository-level Apache License 2.0 applies to original project documentation and files that do not carry a more specific license notice. The imported It's Giving application source retains its existing MIT license and copyright attribution in its own directory. Third-party code, model weights, datasets, fonts, and assets retain their respective licenses; each must be reviewed individually before redistribution. See the third-party notices/provenance records before using bundled material.
