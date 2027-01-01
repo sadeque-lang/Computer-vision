@@ -1,4 +1,5 @@
 name: Legacy Stable Windows package
+# Re-trigger after registering this workflow on the default branch.
 
 on:
   push:
