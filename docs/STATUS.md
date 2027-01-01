@@ -1,0 +1,37 @@
+# Project status
+
+Last reviewed: 2027-01-01
+
+## Repository and release decisions
+
+- Repository: `sadeque-lang/Computer-vision` (public; default branch `main`).
+- Product: It's Giving, to be rebuilt independently.
+- License for original clean-room code/docs: Apache-2.0.
+- Release channels: Beta and Stable.
+- Stable promotion requires explicit user confirmation of the exact Beta version tag.
+- Build system: GitHub Actions hosted Windows/Linux runners; no self-hosted PC/VM.
+
+## Clean-room boundary
+
+The uploaded It's Giving and Virtual Hand Clone archives were inspected only to understand desired behavior, identify technical constraints, and derive requirements. Their source code, model files, calibration data, virtual environments, and media assets are excluded from the new implementation. Public projects are research references only; we will implement independently and record external dependencies/models separately.
+
+The prior It's Giving archive contains an MIT license naming Gazi (2026), and Virtual Hand Clone contains its own license. Those licenses are not being used as the license basis for our new code because we are not importing those projects. The prior app's image assets and bundled model files also have not been cleared for redistribution and will not be carried forward.
+
+## What is completed
+
+- Repository created and connected.
+- Initial architecture and platform research documented.
+- Product requirements and safety boundaries captured.
+- Prior archive statically inspected for behavior requirements.
+- Prior archive compile/unit checks were historical checks on that separate codebase only; they are not tests of this new implementation.
+- No new application source has yet been written or imported.
+- No EXE/APK build or Stable release exists yet.
+
+## Immediate next steps
+
+1. Consolidate and merge the clean-room foundation documentation.
+2. Create independent specifications for V1 Windows and Android.
+3. Add the initial testable core (data contracts, gesture event state machine, configuration validation).
+4. Add CI for lint/tests, then platform package workflows as source entry points are implemented.
+5. Publish the first Beta artifact; gather device testing feedback.
+6. Promote to Stable only after explicit user approval of the tested Beta tag.

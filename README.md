@@ -1,41 +1,49 @@
 # Computer Vision Lab
 
-A personal, open-source workspace for computer-vision applications, experiments, reusable components, and platform builds.
+A clean-room, open-source workspace for computer-vision applications, reusable components, and platform builds.
 
-## Primary application: It's Giving
+## Primary product: It's Giving (reimplementation)
 
-The first priority is **It's Giving**, a customizable real-time camera and gesture-reaction application. The existing Python/Windows application remains the reference implementation while we separate reusable computer-vision logic from platform-specific camera, UI, and packaging layers.
+The first product is a customizable real-time camera and gesture-reaction application. We are rebuilding it independently from a written requirements specification. Existing uploaded applications and similar public projects are reference material only: their source code, models, calibration data, and media assets will not be copied into this implementation.
 
 ## End goal
 
-Deliver a highly configurable application with:
+Deliver a configurable application with:
 - A Windows desktop build (`.exe`).
-- An Android build (`.apk`) for features that can be supported reliably on Android.
-- Custom gestures, calibration, image/reaction mapping, camera controls, and performance settings.
-- Reproducible builds, tests, clear setup instructions, and a documented security/privacy model.
+- An Android build (`.apk`) with a deliberately scoped, reliable V1 feature set.
+- Custom gestures, calibration, reaction mapping, camera controls, and performance settings.
+- Reproducible builds, automated tests, dependency notices, and documented privacy/security behavior.
 
-A shared Python core is the preferred starting point, not an assumption that every desktop dependency will run on Android. Platform-specific adapters may be required.
+A shared, platform-neutral domain model is preferred, not an assumption that desktop Python dependencies will run on Android. Windows and Android may use different application shells and inference adapters.
 
-## Project status
+## Release channels
 
-The repository was created as an empty repository and is being initialized. Previous work exists in separate uploaded project archives and earlier development branches; it will be imported deliberately after an inventory and license/dependency review.
+- **Beta:** active development and user testing. Beta version tags identify immutable test candidates, for example `v0.3.0-beta.1`.
+- **Stable:** published only after the user explicitly confirms that the corresponding Beta candidate is usable. Stable tags are separate immutable version tags, for example `v0.3.0`.
+- Stable receives only a reviewed, tested commit that has already passed the Beta acceptance gate. New work continues on Beta without changing an existing Stable tag.
 
-See:
-- [Project roadmap](docs/ROADMAP.md)
-- [Completed work and baseline](docs/STATUS.md)
-- [Architecture and implementation plan](docs/ARCHITECTURE.md)
-- [Similar projects and technical research](docs/RESEARCH.md)
-- [Security, privacy, and responsible-use warning](SECURITY.md)
-- [Contribution and development workflow](CONTRIBUTING.md)
+See [release and CI policy](docs/RELEASES.md).
 
-## Safety and personal-use notice
+## GitHub Actions builds
 
-This software processes camera imagery and may react to gestures. It is intended for personal, consent-based use. Do not use it to monitor, identify, track, record, or infer information about people without their informed consent. Camera access, stored images, logs, custom gesture samples, and model files can expose sensitive information.
+Builds will run on GitHub-hosted Windows and Linux runners. No personal PC or self-hosted VM is required for compilation/package generation. Hardware-specific acceptance (camera, OBS, Android device behavior) still requires a real device before Stable promotion.
 
-Gesture recognition is probabilistic and can fail. Do not rely on it for safety-critical control, access control, medical decisions, or other high-impact decisions. Users must review permissions, secure their devices and data, and understand the limitations before use.
+## Project documents
 
-Open source does not mean risk-free. See [SECURITY.md](SECURITY.md).
+- [Roadmap](docs/ROADMAP.md)
+- [Status](docs/STATUS.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Research references](docs/RESEARCH.md)
+- [Release channels and CI](docs/RELEASES.md)
+- [Security and privacy](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
+
+## Safety
+
+This software processes camera imagery and may infer gestures. It is intended for personal, consent-based use. No covert monitoring, identification, tracking, authentication, or safety-critical control. Camera processing should be local by default, raw frames should not be stored by default, and the UI must provide a visible camera-active state and obvious stop control.
+
+Gesture recognition is probabilistic. No accuracy percentage will be advertised without a documented, representative held-out evaluation.
 
 ## License
 
-A repository-wide license has not yet been selected. Existing third-party code, model weights, datasets, and assets must be checked individually before redistribution. Do not assume that all materials can be relicensed under one license.
+Original code and documentation created for this clean-room implementation are licensed under Apache License 2.0. Third-party dependencies and any separately licensed model/runtime assets retain their own licenses; their notices will be generated and shipped with releases. We will not import source, model weights, datasets, or image assets from the prior archives into this new implementation.
