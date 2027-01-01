@@ -2,7 +2,7 @@
 
 ## Guiding principle
 
-Keep the gesture engine reusable; isolate operating-system and camera-specific behavior behind adapters. The Windows app remains the first production target. Android is a separate delivery target with its own camera, lifecycle, and possibly native inference/UI implementation.
+Keep the gesture engine reusable; isolate operating-system and camera-specific behavior behind adapters. The clean-room Windows app is the first production target. Android is a separate delivery target with its own camera, lifecycle, and potentially native inference/UI implementation. No prior application source or assets are imported.
 
 ## Proposed layers
 
@@ -74,7 +74,7 @@ Do not conflate a per-frame prediction with a committed gesture event. This sepa
 - Treat camera capture and virtual-camera output as independent adapters.
 
 ### Android
-- First validate MediaPipe Tasks and camera inference on a physical device.
+- First validate the selected, license-cleared inference runtime and camera inference on a physical device.
 - CameraX + Kotlin is a strong candidate for the mobile camera/lifecycle/UI layer.
 - A shared Python core may be possible for some pure logic, but native Android integration may be more reliable for camera, model execution, and UI.
 - Buildozer/python-for-android is an alternative if a Kivy-based Python UI is selected; it is not automatically compatible with every native dependency in the desktop app.
