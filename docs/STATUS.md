@@ -45,7 +45,7 @@ The prior It's Giving archive contains an MIT license naming Gazi (2026), and Vi
 - Added six deterministic unit tests covering landmark count, stability, confidence reset, cooldown, held-gesture suppression, and config validation.
 - Added cross-platform GitHub Actions CI for Python 3.12 on Ubuntu and Windows.
 - These are initial domain-core tests only; camera inference, UI, OBS, EXE packaging, and Android are not implemented yet.
-- The workflow file is committed, but no successful GitHub Actions run has yet been verified.
+- GitHub Actions CI is verified green on both `ubuntu-latest` and `windows-latest` (Ruff lint + 7 pytest cases; run `53163973873`, commit `d448d3e`).
 
 
 ## Legacy Stable upload and packaging status
@@ -53,5 +53,5 @@ The prior It's Giving archive contains an MIT license naming Gazi (2026), and Vi
 - The original Windows app source files are now present under `legacy/app/` on the separate `legacy-stable` branch.
 - The source was uploaded without its local virtual environment, reaction media, calibration/custom-gesture data, or bundled MediaPipe task weights. The full local ZIP contains those items and must not be committed wholesale.
 - The Windows packaging workflow is configured to build on source changes and to reject runtime/personal data folders and files.
-- The latest hosted Windows workflow attempt still failed before producing a usable artifact; no EXE or release is available yet. The workflow run currently exposes no job records through the connected GitHub API, so the precise failure step is not yet confirmed.
+- The legacy Windows workflow is present on `legacy-stable` and is proposed for registration on the protected default branch in PR #5. Earlier runs ended without job records; no EXE or release artifact exists yet. After PR #5 is merged, verify the workflow is registered and obtain a successful hosted Windows build before creating the one-time release.
 - Legacy Stable retains its separate MIT license and third-party notices. It is not part of the clean-room source tree and is not a Stable promotion of Beta.
