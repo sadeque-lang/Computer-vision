@@ -19,7 +19,10 @@ Any chosen runtime/model must be separately checked for its version, license, te
   - Study inference backend separation and conversion considerations. No code or model will be copied.
 - Handy Android gesture app: https://github.com/Kush-8912/Handy
   - Study the CameraX/Kotlin lifecycle and temporal stability patterns. No code, model, or UI assets will be copied.
-- Virtual Hand Clone was supplied as a local archive and inspected for full-landmark/two-hand behavior. No code or assets from it will be imported.
+- [Virtual Hand Clone](https://github.com/trflorian/virtual-hand-clone) was supplied as a local archive and inspected as an MIT-licensed reference by Florian Trautweiler (2024). It tracks up to two hands with 21 normalized XYZ landmarks per hand and streams JSON over localhost UDP (port 4242) to a Godot 3D renderer. No code, model, or assets are imported into GestureVision Studio.
+  - Useful design idea: keep camera inference and visualization decoupled through a compact, local landmark protocol.
+  - Audit caveats in the supplied snapshot: OpenCV BGR frames are passed to MediaPipe as SRGB without an explicit BGR-to-RGB conversion; wall-clock timestamps are used for video inference; capture/socket cleanup is not protected by `finally`; and the Godot receiver assumes valid JSON and complete landmark arrays. These should be corrected in any independent implementation.
+  - The archive contains duplicate Godot 4.6/4.7 project trees, generated `.godot` state, a `.git` directory, IDE metadata, and a 7.8 MB task model. Do not copy the archive wholesale into the product repository.
 
 ## Packaging references
 
