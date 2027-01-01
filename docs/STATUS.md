@@ -28,6 +28,13 @@ Last reviewed: 2027-01-01
 | Image handling | Pillow formats and WebP optimization in prior work | Re-audit actual source and asset pipeline |
 | Android | No validated Android build | Not started |
 
+## License and provenance
+
+- **Repository-authored foundation/docs:** Apache License 2.0.
+- **Existing It's Giving application source:** the uploaded source archive contains an MIT license naming Gazi (2026). That license and attribution must be preserved with the imported application source; it must not be silently relicensed as Apache-2.0.
+- **Bundled MediaPipe task models and any external assets:** provenance and redistribution terms still require individual verification before they are included in a public release.
+- A repository-wide license label does not override file- or directory-specific licenses.
+
 ## Release policy decisions
 
 - Stable and Beta are separate channels with separate version labels and release notes.
