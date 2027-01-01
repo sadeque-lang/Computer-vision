@@ -1,7 +1,9 @@
 import pytest
 from itsgiving.core.config import AppConfig
+
 from itsgiving.core.gating import GestureGate
 from itsgiving.core.models import GestureCandidate, HandObservation, Landmark
+
 
 def candidate(t, gesture="open_palm", confidence=0.9, track="hand-1"):
     return GestureCandidate(gesture, confidence, t, track)
