@@ -1,3 +1,1 @@
-# User configuration
-
-Reserved for configuration documentation and safe examples only. Do not commit personal calibration or gesture data.
+Reserved for safe configuration documentation only. Do not include personal calibration or gesture data.
