@@ -45,3 +45,8 @@ The application source retains its original MIT notice. The packaged Windows exe
 ## Integrity
 
 Verify the downloaded ZIP against `SHA256SUMS.txt` before extraction.
+
+
+## Distribution approval
+
+The repository owner approved publication of the Legacy Stable Windows binary with the GPL-2.0-compatible distribution obligations for pyvirtualcam and LGPL-3.0 obligations for pystray. The package includes the required notices, license texts and corresponding source archives. The application source retains its original MIT notice.
