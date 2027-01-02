@@ -72,7 +72,7 @@ jobs:
         shell: pwsh
         run: |
           python -m venv .build-venv
-          Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $PWD ".build-venv\\Scripts")
+          Add-Content -Path $env:GITHUB_PATH -Value (Join-Path (Join-Path $PWD ".build-venv") "Scripts")
 
       - name: Install dependencies and license inventory tools
         shell: pwsh
