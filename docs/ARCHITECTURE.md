@@ -19,8 +19,8 @@ Reusable core
   ├── Bounded latest-frame buffer
   ├── Hand/landmark data contracts
   ├── Gesture classifier and temporal gate
-  ├── Gesture priority and mapping
-  └── Reaction scheduler
+  ├── Priority-based reaction router
+  └── Delayed reaction scheduler
           |
 Platform adapters
   ├── Windows: camera capture, virtual-camera output, tray, desktop UI
@@ -35,11 +35,13 @@ Platform adapters
 - Capture adapters must use a monotonic clock, make color-space conversion explicit, and stop/release resources in guaranteed cleanup paths.
 - Output adapters must keep output dimensions/FPS fixed independently of UI preview dimensions.
 
-## Gesture data contracts
+## Gesture and reaction contracts
 
-A hand observation preserves timestamp, track identifier, handedness/confidence, 21 normalized image landmarks and detection confidence. World landmarks and source frame metadata can be added by adapters when supported.
-
-A gesture event includes gesture ID, track ID, confidence and timestamp. Do not conflate per-frame predictions with committed events; temporal stability, hysteresis, cooldown and release/re-arm prevent repeated triggers.
+- Hand observations preserve timestamp, track identifier, handedness/confidence, 21 normalized image landmarks and detection confidence.
+- The temporal gate converts per-frame candidates into committed gesture events, with stability, confidence, cooldown and release/re-arm behavior.
+- `ReactionRouter` resolves simultaneous gesture candidates using explicit manual priority first, confidence second, then a stable gesture-ID tie-break. Disabled/unmapped gestures are ignored.
+- `ReactionScheduler` applies the universal delay (default 250 ms; valid 0–5000 ms) using event monotonic timestamps and emits due reactions in deterministic order.
+- UI settings, persistence, asset validation, animation playback and renderer integration are still to be implemented.
 
 ## Pipeline
 
