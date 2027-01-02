@@ -21,11 +21,11 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Checkout isolated legacy source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: legacy-stable
 
-      - name: Validate release inputs
+      - name: Validate and scan source inputs
         shell: pwsh
         run: |
           $required = @(
@@ -37,6 +37,7 @@ jobs:
           foreach ($path in $required) {
             if (!(Test-Path $path)) { throw "Required file missing: $path" }
           }
+
           $blocked = @(
             "legacy/app/assets",
             "legacy/app/models",
@@ -49,8 +50,18 @@ jobs:
             if (Test-Path $path) { throw "Private/generated content must not be packaged: $path" }
           }
 
+          # Scan source inputs, not the compiled PyInstaller bundle. Dependencies may
+          # legitimately contain icons/sample resources; these are not user reactions.
+          $sourceMedia = Get-ChildItem "legacy/app" -Recurse -File | Where-Object {
+            $_.Extension -match '^\.(png|jpe?g|webp|gif|bmp|task|tflite|onnx|pt|pth|safetensors)$'
+          }
+          if ($sourceMedia) {
+            $sourceMedia | ForEach-Object { Write-Error "Forbidden source asset: $($_.FullName)" }
+            throw "User media or model files found in legacy source inputs."
+          }
+
       - name: Set up Python 3.12 x64
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           architecture: x64
@@ -71,7 +82,7 @@ jobs:
             throw "PyInstaller did not produce the expected executable."
           }
 
-      - name: Assemble and scan distribution
+      - name: Assemble and verify distribution
         shell: pwsh
         run: |
           $out = "Legacy-Stable-Windows"
@@ -80,20 +91,30 @@ jobs:
           Copy-Item "legacy/LICENSE" "$out/LICENSE"
           Copy-Item "legacy/THIRD_PARTY_NOTICES.md" "$out/THIRD_PARTY_NOTICES.md"
           @"
-          It's Giving - Legacy Stable
+          GestureVision Studio — Legacy Stable
 
           Run ItsGiving-Legacy-Stable.exe from this folder.
           On first launch the application downloads its MediaPipe task models.
-          No reaction images or GIFs are included; add your own media.
+          No user reaction images or GIFs are included; add your own media.
           This legacy build still requires validation on the target Windows PC.
           "@ | Set-Content "$out/README.txt" -Encoding UTF8
-          $forbidden = Get-ChildItem $out -Recurse -File | Where-Object { $_.Extension -match '^\.(png|jpe?g|webp|gif|bmp|task)$' }
-          if ($forbidden) { throw "Unexpected media or model file found in package." }
+
+          $requiredPackageFiles = @(
+            "$out/ItsGiving-Legacy-Stable.exe",
+            "$out/LICENSE",
+            "$out/THIRD_PARTY_NOTICES.md",
+            "$out/README.txt"
+          )
+          foreach ($path in $requiredPackageFiles) {
+            if (!(Test-Path $path)) { throw "Package file missing: $path" }
+          }
+
           Compress-Archive -Path "$out/*" -DestinationPath "ItsGiving-Legacy-Stable-Windows-x64.zip" -Force
           Get-FileHash "ItsGiving-Legacy-Stable-Windows-x64.zip" -Algorithm SHA256 | ForEach-Object { "$($_.Hash)  ItsGiving-Legacy-Stable-Windows-x64.zip" } | Set-Content "SHA256SUMS.txt"
+          Write-Host "Packaged files: $((Get-ChildItem $out -Recurse -File | Measure-Object).Count)"
 
       - name: Upload Windows package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ItsGiving-Legacy-Stable-Windows-x64
           path: |
