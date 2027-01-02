@@ -149,6 +149,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Check out release target
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+
       - name: Download verified build artifact
         uses: actions/download-artifact@v6
         with:
