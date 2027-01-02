@@ -6,59 +6,52 @@ Default branch: `main` (protected)
 
 ## Current state at a glance
 
-| Track | Branch | State | Verified evidence |
+| Track | Branch | State | Evidence |
 |---|---|---|---|
-| Governance/docs | `main` | Foundation exists; this audit refresh is proposed via PR | Main branch tree and protection inspected |
-| Clean-room core | `beta` | Early platform-neutral core only | CI run 53164071489 passed on Ubuntu and Windows |
-| Legacy app | `legacy-stable` | Original source preserved; Windows packaging workflow is being repaired | Latest workflow run must be checked before claiming artifact success |
-| Windows clean-room app | `beta` | Not implemented | No desktop UI, camera adapter, OBS adapter, or EXE |
-| Android | planned | Not implemented | No Android client or APK |
-| Live product website | not in this repository | No site source/deployment found in this repository audit | Repository tree contains no web app/site project |
+| Governance/docs | `main` | Fresh audit and project docs merged | PRs #6 and #7 merged |
+| Clean-room core | `beta` | Platform-neutral core only | CI run 53296053933 passed; later commits are being checked |
+| Legacy app | `legacy-stable` | Original source; hosted Windows build succeeded | Run 53295621847 |
+| Clean-room Windows | `beta` | Not implemented | No desktop UI, camera adapter, OBS adapter, or clean-room EXE |
+| Android | planned | Not implemented | No Android client/APK |
+| Product website | separate/not found here | Not part of this repository | No web app/site project in repository tree |
 
-## What is implemented
+## Verified implementation
 
-- Repository renamed to `GestureVision-Studio`.
-- Protected `main` branch and separate `beta` and `legacy-stable` branches.
-- Clean-room policy and Apache-2.0 governance for new implementation work.
-- Beta core data contracts for 21-landmark hand observations and gesture candidates/events.
-- Initial validated app configuration, including output dimensions, FPS, inference width, max hands, and reaction delay (default 250 ms).
-- Temporal gesture stability gate with confidence threshold, cooldown, release/re-arm, and held-gesture suppression.
+- Repository rename and protected `main`.
+- Separate `main`, `beta`, and `legacy-stable` responsibilities.
+- Clean-room policy and Apache-2.0 governance for new implementation.
+- Beta Python core: 21-landmark hand observation contract, gesture candidate/event models, validated configuration, and temporal stability gate.
 - Seven deterministic tests and Ruff lint in cross-platform CI.
-- Legacy source and notices kept separate from clean-room source.
-- Legacy Windows workflow successfully reached a Windows runner; the last inspected failed run built the EXE but failed during packaging validation because the media scanner inspected bundled third-party dependency resources as if they were user reaction assets.
+- Beta CI run 53164071489 passed on Ubuntu and Windows. Run 53296053933 also passed after README refresh; the latest subsequent commits must be checked before claiming the branch tip is green.
+- Legacy source retained separately with original MIT license and third-party notices.
 
-## What is not implemented or not yet verified
+## Legacy Windows package
 
-- Clean-room Windows UI, preview, camera capture, OBS virtual-camera adapter, tray lifecycle, and reaction rendering.
-- Clean-room EXE or Android APK.
-- Custom gesture calibration workflow, manual priority UI, multi-hand end-to-end tracking, and GIF/WebP runtime handling.
-- Target-PC camera/OBS acceptance tests.
-- Android physical-device tests.
-- Measured gesture accuracy, false-activation rate, or performance baseline.
-- Verified Legacy Stable Windows artifact/release (until a successful current run and artifact inspection are recorded).
-- A deployed product website in this repository.
+- Run 53172706127 built the EXE but failed at packaging validation because the scanner searched the compiled PyInstaller bundle and rejected dependency-provided images.
+- The scanner was corrected to inspect source inputs only, then verify the assembled executable and notices.
+- Run 53295621847 succeeded end-to-end: Windows runner, source scan, Python setup, dependencies, PyInstaller, packaging, checksum, and artifact upload.
+- Artifact ID: `18464362538`; artifact name: `ItsGiving-Legacy-Stable-Windows-x64`; size approximately 107 MB; Actions artifact expires 2027-02-01.
+- The nested Windows ZIP is 107,879,283 bytes. SHA-256: `B1779074A577AE7A7A6764647AA89EC7DC11C8EE6DDA0FF4366D5B28AE49C141`. Independently recomputed checksum matches.
+- Package inspection confirmed `ItsGiving-Legacy-Stable.exe`, `LICENSE`, `THIRD_PARTY_NOTICES.md`, and `README.txt`. No model-weight files were found. Bundled Matplotlib/Tk dependency resources include some PNG/JPG/GIF files; user reaction media was excluded from source inputs.
+- The EXE has not been run on the user's Windows PC. Webcam, tray, inference, and OBS acceptance remain unverified.
+- A follow-up workflow change adds exact installed dependency inventory and a gated release-publish job; it is under PR #8 and must be validated before using it for publication.
 
-## Release-track boundaries
+## Not implemented
 
-- `main`: governance, architecture, policies, and reviewed scaffolding.
-- `beta`: clean-room implementation and active feature work.
-- `legacy-stable`: original legacy source and one-time Windows package workflow only.
-- Do not merge legacy implementation source into `main` or `beta`.
-- Do not promote clean-room Beta to Stable without explicit approval of the exact tested Beta tag.
-
-## Current build evidence
-
-- Beta CI run: [53164071489](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53164071489), completed successfully; Ruff and seven tests on Ubuntu/Windows.
-- Legacy run [53172706127](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53172706127), failed at the distribution scan after PyInstaller successfully produced the EXE. Root cause: the scanner searched the compiled bundle, which legitimately contains image resources from third-party dependencies.
-- A corrected source-only scan was committed to `legacy-stable` as `0d4481d23a219baf4e2029faecb364446e02d061`; its follow-up run is [53295621847](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53295621847). Check this run before claiming build success.
+- Clean-room Windows UI, preview, camera capture, OBS output, tray behavior, and reaction rendering.
+- Clean-room Windows EXE and Android APK.
+- End-to-end custom gesture calibration/manual priority and validated multi-hand tracking.
+- WebP/GIF runtime handling and streaming performance benchmarks.
+- Held-out accuracy evaluation and measured false-activation rate.
+- Android physical-device prototype and lifecycle tests.
 
 ## Next milestones
 
-1. Complete and inspect the Legacy Stable artifact; publish only after artifact integrity and contents checks.
-2. Keep the clean-room Beta CI green and add tests as core contracts evolve.
-3. Implement Windows camera capture and preview behind explicit adapters.
-4. Implement OBS virtual-camera output and validate with OBS on a real Windows machine.
-5. Add reaction scheduling/rendering and settings persistence.
-6. Add gesture inference only after dependency/model licensing and runtime compatibility are verified.
-7. Prototype Android independently and decide its native camera/inference stack.
-8. Build a representative accuracy/performance evaluation protocol before making claims.
+1. Merge and validate PR #8, including dependency inventory and release workflow.
+2. Publish the Legacy Stable Windows ZIP only after the dependency inventory is included and artifact inspection is repeated.
+3. Implement Windows camera capture and preview in Beta.
+4. Add OBS virtual-camera output and test on target Windows hardware.
+5. Add reaction rendering, settings persistence, tray lifecycle and custom gesture flows.
+6. Select and license-clear the inference runtime/model.
+7. Prototype Android separately.
+8. Measure gesture accuracy and performance with held-out data.
