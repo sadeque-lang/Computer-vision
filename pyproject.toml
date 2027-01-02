@@ -3,12 +3,12 @@ requires = ["setuptools>=75", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "itsgiving-core"
+name = "gesturevision-studio-core"
 version = "0.1.0"
-description = "Clean-room, platform-neutral core for It's Giving"
+description = "Clean-room, platform-neutral core for GestureVision Studio"
 requires-python = ">=3.12"
 license = { file = "LICENSE" }
-authors = [{ name = "Computer Vision Lab contributors" }]
+authors = [{ name = "GestureVision Studio contributors" }]
 dependencies = []
 
 [project.optional-dependencies]
