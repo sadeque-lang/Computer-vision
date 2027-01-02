@@ -4,59 +4,65 @@ Last updated: 2027-01-02
 
 ## Goal
 
-Build a reliable Windows gesture-controlled camera/reaction app with OBS Virtual Camera first, followed by a separately scoped Android V1. Keep the new implementation clean-room and preserve the original It's Giving app on an isolated legacy track.
+Build a reliable Windows gesture-controlled camera/reaction application with OBS Virtual Camera first, followed by a separately engineered Android V1. Preserve the original It's Giving app on an isolated legacy track; develop the new product clean-room.
 
 ## Timeline
 
 ### 2026-10 to 2026-11 — original app requirements
 
-Requirements included configurable camera/output dimensions, resizable UI/preview, gesture toggle without stopping virtual-camera output, tray minimization, custom gesture/image calibration, manual priority, multi-hand support, broad image formats, GIF timing, compressed assets, and universal reaction delay. Streaming/recording performance was prioritized over a single-file executable.
-
-The uploaded source ZIP contained a local virtual environment and reaction assets, so the full archive was not suitable for GitHub.
+- Configurable camera/output dimensions and resizable UI/preview.
+- Gesture detection toggle without stopping virtual-camera output.
+- Minimize-to-tray and low-overhead minimized operation.
+- Custom gesture/image calibration, manual priority and multi-hand support.
+- Broad image formats, WebP, preserved GIF timing, compressed assets and universal reaction delay.
+- Streaming/recording optimization; no single-file executable requirement.
+- Uploaded source archive included local virtualenv and reaction assets; the full ZIP was not suitable for GitHub.
 
 ### 2027-01-01 — repository and clean-room foundation
 
-- Repository renamed to `sadeque-lang/GestureVision-Studio`.
-- Protected `main` established.
-- Clean-room Apache-2.0 governance and release boundaries documented.
+- Repository renamed to `sadeque-lang/GestureVision-Studio`; protected `main` established.
+- Apache-2.0 clean-room governance and release boundaries documented.
 - Beta platform-neutral core and cross-platform CI added.
-- Beta CI passed Ruff and seven pytest cases.
-- Original legacy app source added to isolated `legacy-stable` with its original MIT notice.
+- Original legacy source added to isolated `legacy-stable` under its original MIT notice.
 - Virtual Hand Clone reviewed as research only.
 
-### 2027-01-02 — fresh audit, packaging and license fixes
+### 2027-01-02 — build, audit and first pipeline implementation
 
-- Rechecked repository branches, PRs, Actions runs, releases, uploaded archives and legacy source.
-- Run 53172706127 exposed a scanner design error: it scanned dependency resources after PyInstaller rather than user source inputs.
-- Run 53295621847 passed the corrected source-only scan and package flow.
-- Run 53296288622 passed the Windows build, dependency inventory, package verification and artifact upload, but the release job failed because the publish runner lacked a local Git checkout. PR #9 added checkout.
-- Static audit found a frozen-runtime bug: `sys.executable -c` would relaunch the PyInstaller EXE. The legacy source now skips that preflight subprocess when frozen and writes user state beside the EXE.
-- Dependency inventory exposed incorrect licensing: pyvirtualcam is GPL-2.0 and pystray is LGPL-3.0. PR #10 added the exact pyvirtualcam corresponding source and license materials and corrected notices.
-- PR #11 isolated the build in a clean venv and pinned packaging tools; runtime dependencies were pinned to match pyvirtualcam v0.15.0 source.
-- Final Windows build run 53297265873 succeeded. Artifact 18465666495 was downloaded, inspected and checksum-verified; corresponding source and license materials are included.
-- Permanent release publication remains gated on explicit user approval of the GPL-compatible binary distribution and target-PC acceptance.
+- Re-audited branches, PRs, Actions, releases, uploaded archives and source.
+- Corrected source scanner, release checkout, frozen EXE preflight, dependency licenses and contaminated build environment.
+- Final Legacy Windows build run 53297265873 passed. Artifact 18465666495 was inspected and checksum-verified; GPL/LGPL notices and corresponding source are included.
+- PRs #6–#14 merged. Main remains protected.
+- Removed duplicate legacy upload-instruction files and stale placeholders; rewrote the legacy app README as a real source/build guide.
+- Began the clean-room frame pipeline: added immutable `FramePacket`, `FrameSource`/`FrameSink` protocols and a thread-safe single-slot `LatestFrameBuffer` that drops stale frames and rejects out-of-order input. Added six focused tests; run 53298370935 passed Ruff and the full test suite on Ubuntu and Windows.
 
 ## What worked
 
 - Branch separation and protected main.
 - Clean-room core CI on Ubuntu and Windows.
-- Legacy dependency installation and PyInstaller on hosted Windows.
-- Source-only user media/model scan, isolated build environment, exact source retrieval, dependency inventory, artifact packaging and checksum verification.
+- Legacy dependency installation, PyInstaller, source-only scan, isolated build environment, license inventory, corresponding-source collection, artifact upload and checksum verification.
+- Platform-neutral frame pipeline contract is now in Beta, with explicit bounded-buffer behavior.
 
-## What failed and why
+## What failed
 
-- Early workflow runs failed before runner allocation; exact causes unavailable.
-- First allocated build failed because a post-build scanner rejected third-party resources.
-- First release job failed because it lacked a local Git checkout.
-- Static audit found a frozen EXE preflight issue that compile success did not reveal.
-- Original third-party notice mislabeled pyvirtualcam as MIT; upstream metadata identifies GPL-2.0.
-- First dependency inventory included runner-global packages; the build was moved into a clean venv.
+- Early Actions runs failed before runner allocation; exact causes unavailable.
+- A post-build scan rejected dependency-bundled resources.
+- A release job lacked a local checkout.
+- Frozen EXE preflight incorrectly assumed `sys.executable` was Python.
+- The original dependency notice mislabeled pyvirtualcam's license.
+- Initial dependency inventory included runner-global packages.
 
-## Decisions to preserve
+## What not to repeat
 
-- Legacy Stable remains separate and one-time.
-- Clean-room Beta is the only active product-development branch.
-- Stable requires explicit approval of an exact tested Beta version.
-- No complete archive uploads or private user data in Git.
-- No accuracy promises without held-out measurement.
-- No binary release without source, dependency-license compliance, checksum, and target-platform acceptance.
+- Never commit full development archives, local environments, private user media, calibration data, recordings or model weights.
+- Never merge legacy source into the clean-room implementation.
+- Never use CI build success as a substitute for runtime/OBS testing.
+- Never publish binaries without accurate dependency notices and corresponding-source obligations.
+- Never make numerical accuracy promises without held-out evaluation.
+
+## Current decisions
+
+- `main`: protected governance/documentation branch.
+- `beta`: active clean-room product-development branch.
+- `legacy-stable`: separate one-time legacy preservation/build track.
+- Stable promotion requires explicit approval of an exact tested Beta tag.
+- Legacy binary publication requires explicit GPL-compatible distribution approval and physical Windows acceptance.
