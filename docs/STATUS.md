@@ -4,51 +4,47 @@ Last audited: 2027-01-02
 Repository: `sadeque-lang/GestureVision-Studio`  
 Default branch: `main` (protected)
 
-## Current state
+## Snapshot
 
-| Track | Branch | State | Evidence |
-|---|---|---|---|
-| Governance/docs | `main` | Fresh audit, release policy, history and workflow docs maintained | PRs #6–#11 merged |
-| Clean-room core | `beta` | Platform-neutral core only | Latest Beta CI run 53296385052 passed |
-| Legacy app | `legacy-stable` | Source preserved; Windows package built and inspected | Run 53297265873 |
-| Clean-room Windows | `beta` | Not implemented | No desktop UI, camera adapter, OBS adapter, or clean-room EXE |
-| Android | planned | Not implemented | No Android client/APK |
-| Product website | separate/not found here | Not part of this repository | No web app/site project in repository tree |
+| Area | Current state |
+|---|---|
+| Main | Governance, architecture, release policy and audit docs |
+| Beta | Clean-room Python core, frame pipeline contracts and tests |
+| Legacy Stable | Original app isolated; Windows x64 package built and artifact inspected |
+| Windows clean-room app | Not implemented |
+| Android | Not implemented |
+| Product website | Not present in this repository |
 
-## Clean-room Beta
+## What is working
 
-- 21-landmark hand observation contract and gesture candidate/event models.
-- Validated configuration and temporal stability gate.
-- Seven deterministic tests and Ruff lint on Python 3.12, Ubuntu and Windows.
-- Distribution metadata renamed to `gesturevision-studio-core`; internal `itsgiving` module namespace remains temporarily to avoid a risky untested migration.
-- Beta CI run 53296068986 passed after metadata/workflow updates; all documentation-sync CI runs through 53296385052 also passed.
+- Main branch protection and separation of clean-room Beta from legacy source.
+- Beta core: 21-landmark observation contract, gesture candidate/event models, validated configuration, temporal stability gate, immutable frame packet contract, camera/output adapter protocols, and bounded latest-frame buffer.
+- Ruff and 13 deterministic tests pass on Python 3.12, Ubuntu and Windows. Latest Beta CI: [53298370935](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53298370935).
+- Legacy Windows x64 build: [run 53297265873](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53297265873).
+- Legacy artifact ID `18465666495`; ZIP SHA-256 `51982A5489432136B38646BF7C4C5DE7FC0F718F63E9792E65D0A96B36F19888`.
+- Legacy package includes EXE, dependency inventory, corrected license notices, GPL/LGPL license texts, pyvirtualcam v0.15.0 corresponding source and application source archive.
 
-## Legacy Stable Windows package
+## What is not done
 
-- Original app source remains isolated on `legacy-stable`; the source itself retains its original MIT license.
-- Runtime requirements are pinned: MediaPipe 0.10.35, OpenCV contrib 4.11.0.86, NumPy 1.26.4, protobuf 5.29.6, pyvirtualcam 0.15.0, Pillow 13.1.0, and pystray 0.19.5.
-- Build uses a clean Python 3.12 virtual environment, pinned PyInstaller 6.22.3 and pip-licenses 5.5.5.
-- Run 53297265873 completed successfully: source/private-data validation, dependency/license inventory, exact pyvirtualcam source clone and revision check, PyInstaller build, package verification, SHA-256, and artifact upload all passed.
-- Artifact ID: `18465666495`; name: `ItsGiving-Legacy-Stable-Windows-x64`; Actions artifact size: 113,643,904 bytes; retention expires 2027-02-01.
-- Product ZIP: 114,444,943 bytes. SHA-256: `51982A5489432136B38646BF7C4C5DE7FC0F718F63E9792E65D0A96B36F19888`. Independently recomputed checksum matches.
-- Package includes `ItsGiving-Legacy-Stable.exe`, MIT app notice, corrected third-party notices, GPL-2.0 and LGPL-3.0 license texts, dependency inventory, exact pyvirtualcam v0.15.0 source including submodules, and `CORRESPONDING_SOURCE.zip`.
-- No user reaction media, personal calibration/configuration, or model-weight files were found. Third-party dependency image/GIF resources remain in the PyInstaller bundle and are documented.
-- Release-publish job was skipped for this ordinary build. No permanent GitHub EXE release has been published.
-- Because the bundle includes GPL-2.0 pyvirtualcam and LGPL-3.0 pystray, the user must explicitly approve the GPL-compatible binary distribution before the permanent release is triggered.
-- The EXE has not been accepted on the user's physical Windows PC. Webcam, tray, inference, and OBS behavior remain unverified.
+- No physical Windows PC acceptance of Legacy EXE (webcam, tray, inference, OBS).
+- No permanent Legacy binary GitHub Release; publishing is gated on explicit GPL-compatible distribution approval.
+- No clean-room Windows UI, webcam capture, OBS adapter, tray lifecycle, reaction renderer or clean-room EXE.
+- No Android client/APK.
+- No held-out gesture accuracy/performance benchmark.
+- No live product website in this repository.
 
-## Not implemented or not accepted
+## Lessons
 
-- Clean-room Windows UI, webcam capture, OBS output, tray lifecycle, and reaction rendering.
-- Clean-room Windows EXE and Android APK.
-- Real Windows PC webcam/OBS acceptance for Legacy Stable.
-- Gesture accuracy/performance evaluation.
-- Custom gesture calibration and manual priority in the clean-room implementation.
+- Scan source inputs for user media; do not scan dependency-bundled resources after PyInstaller.
+- Use a clean build venv and pinned dependencies/tools.
+- A successful build is not a runtime/OBS acceptance test.
+- Include accurate third-party licenses and corresponding source before binary distribution.
+- Keep legacy source and clean-room implementation isolated.
 
-## Next steps
+## Next actions
 
-1. Obtain approval for the GPL-2.0-compatible Legacy binary release, or choose to remove/replace the GPL virtual-camera dependency.
-2. If approved, trigger the gated `legacy-v1.0.0` publish job; otherwise keep the verified Actions artifact unpublished.
-3. Test Legacy EXE startup, webcam, tray, MediaPipe inference and OBS Virtual Camera on target Windows hardware.
-4. Continue clean-room Windows implementation on Beta.
-5. Define held-out gesture evaluation before making accuracy claims.
+1. Obtain approval for GPL-2.0-compatible Legacy binary distribution, or replace the GPL virtual-camera dependency before release.
+2. Run the packaged EXE on target Windows hardware and record webcam, tray, inference and OBS results.
+3. Implement Windows capture and OBS adapters against the new platform-neutral frame contracts.
+4. Add UI, tray and reaction scheduling after capture/output adapters are validated.
+5. Add held-out gesture evaluation before setting accuracy targets; start Android after Windows pipeline stability.
