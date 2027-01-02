@@ -32,13 +32,14 @@ Windows desktop + OBS Virtual Camera first. Android V1 follows only after the de
 
 - [x] Define immutable frame packet and source/sink adapter contracts.
 - [x] Add bounded latest-frame buffer with stale-frame dropping and out-of-order rejection.
+- [x] Add priority-based reaction routing and universal-delay scheduler core.
 - [ ] Implement Windows camera capture and preview.
 - [ ] Implement OBS virtual-camera adapter with fixed output resolution.
 - [ ] Decouple UI/preview resizing from output dimensions.
 - [ ] Implement detection toggle, tray lifecycle and minimized output path.
-- [ ] Implement reaction scheduling and universal delay.
+- [ ] Connect reaction scheduler to a renderer and user-configurable asset mappings.
 - [ ] Add image format and GIF timing tests.
-- [ ] Add calibration, gesture mapping and manual priority after baseline detection is measurable.
+- [ ] Add calibration, gesture mapping and manual priority UI after baseline detection is measurable.
 - [ ] Build clean-room Windows Beta package on hosted CI.
 
 ## Phase 2 — inference and evaluation
