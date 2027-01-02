@@ -68,12 +68,18 @@ jobs:
           python-version: "3.12"
           architecture: x64
 
+      - name: Create isolated build environment
+        shell: pwsh
+        run: |
+          python -m venv .build-venv
+          Add-Content -Path $env:GITHUB_PATH -Value (Join-Path (Join-Path $PWD ".build-venv") "Scripts")
+
       - name: Install dependencies and license inventory tools
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r legacy/app/requirements.txt
-          python -m pip install "pyinstaller>=6.10,<7" "pip-licenses>=5,<6"
+          python -m pip install "pyinstaller==6.22.3" "pip-licenses==5.5.5"
 
       - name: Generate dependency inventory and license table
         shell: pwsh
