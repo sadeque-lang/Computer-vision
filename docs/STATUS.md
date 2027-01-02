@@ -8,8 +8,8 @@ Default branch: `main` (protected)
 
 | Track | Branch | State | Evidence |
 |---|---|---|---|
-| Governance/docs | `main` | Fresh audit, release policy, history and workflow docs maintained | PRs #6–#11 merged |
-| Clean-room core | `beta` | Platform-neutral core only | Latest Beta CI run 53296385052 passed |
+| Governance/docs | `main` | Fresh audit, release policy, history and workflow docs maintained | PRs #6–#12 merged |
+| Clean-room core | `beta` | Platform-neutral core only | Latest Beta CI run 53297848822 passed |
 | Legacy app | `legacy-stable` | Source preserved; Windows package built and inspected | Run 53297265873 |
 | Clean-room Windows | `beta` | Not implemented | No desktop UI, camera adapter, OBS adapter, or clean-room EXE |
 | Android | planned | Not implemented | No Android client/APK |
