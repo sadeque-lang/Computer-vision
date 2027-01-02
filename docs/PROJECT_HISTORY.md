@@ -31,7 +31,7 @@ Build a reliable Windows gesture-controlled camera/reaction application with OBS
 - Re-audited branches, PRs, Actions, releases, uploaded archives and source.
 - Corrected legacy source scanner, release checkout, frozen EXE preflight, dependency licenses and contaminated build environment.
 - Final Legacy Windows build run 53297265873 passed. Artifact 18465666495 was inspected and checksum-verified; GPL/LGPL notices and corresponding source are included.
-- PRs #6–#16 merged; main remains protected. Obsolete topic branches from merged PRs remain for manual pruning; no open PRs remain.
+- PRs #6–#17 merged; main remains protected. Obsolete topic branches from merged PRs remain for manual pruning; no open PRs remain.
 - Removed duplicate legacy upload instructions and stale placeholders; rewrote legacy README/checklist to reflect the actual build and release state.
 - Added immutable `FramePacket`, `FrameSource`/`FrameSink` protocols and thread-safe single-slot `LatestFrameBuffer`.
 - Added `ReactionRouter` with manual priority and confidence tie-break, plus `ReactionScheduler` with 250 ms default delay and 0–5000 ms range.
