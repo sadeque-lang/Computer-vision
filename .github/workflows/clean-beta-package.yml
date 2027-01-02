@@ -1,0 +1,82 @@
+name: Clean Beta package
+
+on:
+  push:
+    branches: [beta]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "LICENSE"
+      - ".github/workflows/clean-beta-package.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify clean Beta core (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install package and test tools
+        run: python -m pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Test
+        run: pytest
+
+  build-distributions:
+    name: Build clean Beta core distributions
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install pinned build frontend
+        run: python -m pip install "build==1.2.2.post1"
+      - name: Build wheel and source archive
+        run: python -m build --sdist --wheel
+      - name: Verify distribution contents
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          import tarfile
+
+          wheels = list(Path("dist").glob("*.whl"))
+          sdists = list(Path("dist").glob("*.tar.gz"))
+          assert len(wheels) == 1, wheels
+          assert len(sdists) == 1, sdists
+          with ZipFile(wheels[0]) as archive:
+              names = archive.namelist()
+              assert any(name.endswith("core/pipeline.py") for name in names)
+              assert any(name.endswith("core/reactions.py") for name in names)
+          with tarfile.open(sdists[0], "r:gz") as archive:
+              names = archive.getnames()
+              assert any(name.endswith("tests/test_reactions.py") for name in names)
+          print("Wheel and sdist contents verified.")
+          PY
+      - name: Upload clean Beta core distributions
+        uses: actions/upload-artifact@v6
+        with:
+          name: GestureVision-Clean-Beta-Core-Python312
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
