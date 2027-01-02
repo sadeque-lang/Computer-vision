@@ -25,10 +25,15 @@ This is a one-time packaged build of the original It's Giving Windows applicatio
 
 Some image/GIF resources shipped by third-party runtime packages (for example, UI/library icons and sample resources) remain in the PyInstaller bundle. These are not user reaction assets.
 
+## Packaging fixes
+
+- In frozen PyInstaller builds, the MediaPipe preflight no longer attempts to relaunch the EXE as if it were `python.exe`.
+- Configuration, downloaded models, calibration data and user-added reaction assets are stored beside the EXE, outside the bundled `_internal` runtime folder.
+
 ## Known limitations
 
 - This is the original legacy application, not the clean-room GestureVision Studio implementation.
-- The build was produced on a hosted Windows x64 runner. It has not yet been accepted on the user's physical Windows PC.
+- The build is produced on a hosted Windows x64 runner. It has not yet been accepted on the user's physical Windows PC.
 - Webcam capture, tray behavior, MediaPipe inference, and OBS Virtual Camera interoperability require target-machine testing.
 - No gesture accuracy/error-rate guarantee is made.
 - The executable is not code-signed.
