@@ -9,7 +9,7 @@ Default branch: `main` (protected)
 | Area | Current state |
 |---|---|
 | Main | Governance, architecture, release policy and audit docs |
-| Beta | Clean-room Python core and tests; no desktop application yet |
+| Beta | Clean-room Python core, frame pipeline contracts and tests |
 | Legacy Stable | Original app isolated; Windows x64 package built and artifact inspected |
 | Windows clean-room app | Not implemented |
 | Android | Not implemented |
@@ -18,11 +18,11 @@ Default branch: `main` (protected)
 ## What is working
 
 - Main branch protection and separation of clean-room Beta from legacy source.
-- Beta core: 21-landmark observation contract, gesture candidate/event models, validated configuration, temporal stability gate.
-- Ruff and seven deterministic tests pass on Python 3.12, Ubuntu and Windows. Latest recorded Beta CI: [53297848822](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53297848822).
+- Beta core: 21-landmark observation contract, gesture candidate/event models, validated configuration, temporal stability gate, immutable frame packet contract, camera/output adapter protocols, and bounded latest-frame buffer.
+- Ruff and 13 deterministic tests pass on Python 3.12, Ubuntu and Windows. Latest code/test CI: [53298370935](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53298370935); subsequent docs-sync CI: [53298528463](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53298528463).
 - Legacy Windows x64 build: [run 53297265873](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53297265873).
-- Legacy artifact downloaded, inspected and checksum-verified. Artifact ID `18465666495`; ZIP SHA-256 `51982A5489432136B38646BF7C4C5DE7FC0F718F63E9792E65D0A96B36F19888`.
-- Legacy package includes the EXE, dependency inventory, correct license notices, GPL/LGPL license texts, pyvirtualcam v0.15.0 corresponding source and application source archive.
+- Legacy artifact ID `18465666495`; ZIP SHA-256 `51982A5489432136B38646BF7C4C5DE7FC0F718F63E9792E65D0A96B36F19888`.
+- Legacy package includes EXE, dependency inventory, corrected license notices, GPL/LGPL license texts, pyvirtualcam v0.15.0 corresponding source and application source archive.
 
 ## What is not done
 
@@ -45,6 +45,6 @@ Default branch: `main` (protected)
 
 1. Obtain approval for GPL-2.0-compatible Legacy binary distribution, or replace the GPL virtual-camera dependency before release.
 2. Run the packaged EXE on target Windows hardware and record webcam, tray, inference and OBS results.
-3. Continue clean-room Beta: define camera/frame/output interfaces, then implement Windows capture and OBS adapter with tests.
-4. Add gesture evaluation protocol before setting accuracy targets.
-5. Build Android only after the Windows pipeline is stable and the mobile stack is validated.
+3. Implement Windows capture and OBS adapters against the new platform-neutral frame contracts.
+4. Add UI, tray and reaction scheduling after capture/output adapters are validated.
+5. Add held-out gesture evaluation before setting accuracy targets; start Android after Windows pipeline stability.
