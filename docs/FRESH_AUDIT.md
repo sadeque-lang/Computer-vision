@@ -106,7 +106,7 @@ Virtual Hand Clone's useful concept is a two-hand 21-point normalized XYZ landma
 ## Evidence
 
 - [Repository](https://github.com/sadeque-lang/GestureVision-Studio)
-- [Latest Beta CI](https://github.com/sadeque-lang/GestureVision-Studio/actions)
+- [Latest Beta CI run 53297848822](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53297848822)
 - [Legacy scanner failure](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53172706127)
 - [Legacy build and release-job failure](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53296288622)
 - [Final Windows build and artifact](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53297265873)
