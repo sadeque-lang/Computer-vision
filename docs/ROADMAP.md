@@ -22,15 +22,16 @@ Windows desktop + OBS Virtual Camera first. Android V1 follows only after the de
 - [x] Clean-room Beta separated from legacy source.
 - [x] Apache-2.0 governance and legacy MIT preservation recorded.
 - [x] Uploaded archive hygiene documented.
-- [x] Platform-neutral core and cross-platform CI added.
+- [x] Platform-neutral gesture core and cross-platform CI added.
 - [x] Legacy Windows x64 artifact built, inspected and checksum-verified.
-- [ ] Physical Windows/OBS acceptance of Legacy artifact.
 - [x] Main audit/history/release docs refreshed.
+- [ ] Physical Windows/OBS acceptance of Legacy artifact.
 - [ ] Remove obsolete remote branches after checking for unique commits.
 
 ## Phase 1 — Windows Beta foundation
 
-- [ ] Define camera, frame, output, reaction and settings interfaces.
+- [x] Define immutable frame packet and source/sink adapter contracts.
+- [x] Add bounded latest-frame buffer with stale-frame dropping and out-of-order rejection.
 - [ ] Implement Windows camera capture and preview.
 - [ ] Implement OBS virtual-camera adapter with fixed output resolution.
 - [ ] Decouple UI/preview resizing from output dimensions.
