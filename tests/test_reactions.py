@@ -83,3 +83,7 @@ def test_scheduler_validates_delay_and_binding_match():
         ReactionScheduler().schedule(
             event("peace"), ReactionBinding("open_palm", "wave.webp")
         )
+
+def test_scheduler_rejects_invalid_committed_event():
+    with pytest.raises(ValueError, match="confidence"):
+        GestureEvent("peace", 1.5, 100)
