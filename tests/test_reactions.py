@@ -87,3 +87,12 @@ def test_scheduler_validates_delay_and_binding_match():
 def test_scheduler_rejects_invalid_committed_event():
     with pytest.raises(ValueError, match="confidence"):
         GestureEvent("peace", 1.5, 100)
+
+def test_scheduler_supports_zero_delay_and_rejects_negative_clock():
+    scheduler = ReactionScheduler(delay_ms=0)
+    scheduler.schedule(
+        event("peace", 25), ReactionBinding("peace", "peace.gif")
+    )
+    assert scheduler.pop_due(25)[0].asset_id == "peace.gif"
+    with pytest.raises(ValueError, match="non-negative"):
+        scheduler.pop_due(-1)
