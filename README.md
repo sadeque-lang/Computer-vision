@@ -1,49 +1,34 @@
-# Computer Vision Lab
+# GestureVision Studio
 
-A clean-room, open-source workspace for computer-vision applications, reusable components, and platform builds.
+GestureVision Studio is a clean-room, open-source gesture-controlled camera and reaction-overlay application. Windows with OBS Virtual Camera is the first production target; Android is a separately engineered follow-on.
 
-## Primary product: It's Giving (reimplementation)
+## Product tracks
 
-The first product is a customizable real-time camera and gesture-reaction application. We are rebuilding it independently from a written requirements specification. Existing uploaded applications and similar public projects are reference material only: their source code, models, calibration data, and media assets will not be copied into this implementation.
+- **Clean-room implementation:** active work on `beta`, governed by `main`, with original code licensed Apache-2.0.
+- **It's Giving Legacy Stable:** one-time preservation/build track on `legacy-stable`, retaining its original MIT license and notices. It is not the clean-room product.
 
-## End goal
+## Product goals
 
-Deliver a configurable application with:
-- A Windows desktop build (`.exe`).
-- An Android build (`.apk`) with a deliberately scoped, reliable V1 feature set.
-- Custom gestures, calibration, reaction mapping, camera controls, and performance settings.
-- Reproducible builds, automated tests, dependency notices, and documented privacy/security behavior.
+- Configurable Windows camera capture and fixed virtual-camera output resolution.
+- Gesture detection toggle without stopping camera output.
+- Resizable app/preview, tray minimization, and streaming/recording-friendly performance.
+- Custom gesture calibration, manual gesture priority, multi-hand support, and configurable reaction mapping/delay.
+- Broad image format support including WebP and preserved animated GIF timing.
+- A separately scoped Android V1 after camera/inference compatibility is proven.
+- Local-first camera processing, visible camera state, clear stop controls, and no raw-frame storage by default.
 
-A shared, platform-neutral domain model is preferred, not an assumption that desktop Python dependencies will run on Android. Windows and Android may use different application shells and inference adapters.
+## Current implementation
 
-## Release channels
+The Beta branch currently contains a platform-neutral Python core only: hand/gesture data contracts, validated configuration, a temporal stability gate, and seven deterministic tests. It does not yet contain a Windows UI, webcam adapter, OBS virtual-camera adapter, reaction renderer, or Android client.
 
-- **Beta:** active development and user testing. Beta version tags identify immutable test candidates, for example `v0.3.0-beta.1`.
-- **Stable:** published only after the user explicitly confirms that the corresponding Beta candidate is usable. Stable tags are separate immutable version tags, for example `v0.3.0`.
-- Stable receives only a reviewed, tested commit that has already passed the Beta acceptance gate. New work continues on Beta without changing an existing Stable tag.
+See [status](docs/STATUS.md), [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [release policy](docs/RELEASES.md), and [clean-room protocol](docs/CLEAN_ROOM.md).
 
-See [release and CI policy](docs/RELEASES.md).
+## Safety and accuracy
 
-## GitHub Actions builds
+Use only with informed consent. No covert monitoring, identification, tracking, authentication, or safety-critical control. Camera processing should be local by default, with a visible active indicator and obvious stop control.
 
-Builds will run on GitHub-hosted Windows and Linux runners. No personal PC or self-hosted VM is required for compilation/package generation. Hardware-specific acceptance (camera, OBS, Android device behavior) still requires a real device before Stable promotion.
-
-## Project documents
-
-- [Roadmap](docs/ROADMAP.md)
-- [Status](docs/STATUS.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Research references](docs/RESEARCH.md)
-- [Release channels and CI](docs/RELEASES.md)
-- [Security and privacy](SECURITY.md)
-- [Contributing](CONTRIBUTING.md)
-
-## Safety
-
-This software processes camera imagery and may infer gestures. It is intended for personal, consent-based use. No covert monitoring, identification, tracking, authentication, or safety-critical control. Camera processing should be local by default, raw frames should not be stored by default, and the UI must provide a visible camera-active state and obvious stop control.
-
-Gesture recognition is probabilistic. No accuracy percentage will be advertised without a documented, representative held-out evaluation.
+No numerical accuracy or error-rate claim will be made without a documented representative held-out evaluation and false-activation measurements.
 
 ## License
 
-Original code and documentation created for this clean-room implementation are licensed under Apache License 2.0. Third-party dependencies and any separately licensed model/runtime assets retain their own licenses; their notices will be generated and shipped with releases. We will not import source, model weights, datasets, or image assets from the prior archives into this new implementation.
+New clean-room code and documentation are Apache-2.0. Third-party dependencies/models retain their own licenses and notices. The separate legacy branch retains its original MIT license.
