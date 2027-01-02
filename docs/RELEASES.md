@@ -1,46 +1,44 @@
 # Release channels and promotion policy
 
-## Beta is the active clean-room development channel
+## Clean-room product
+
+### Beta
 
 - Branch: `beta`.
-- Version tags: `vX.Y.Z-beta.N`, for example `v0.3.0-beta.1`.
-- Beta builds are for user testing and may contain regressions.
-- Clean-room Stable requires explicit user confirmation of the exact Beta tag.
-- Do not merge/push an unconfirmed Beta candidate to clean-room Stable.
+- Active implementation and test channel.
+- Version tags use `vX.Y.Z-beta.N`.
+- Beta artifacts may be unsigned and may contain known limitations; release notes must state them.
+- Current Beta contains only the platform-neutral Python core and automated tests.
 
-## One-time Legacy Stable exception
+### Stable
+
+- Version tags use `vX.Y.Z`.
+- Stable requires explicit user approval of the exact tested Beta version tag.
+- Freeze the exact commit, rerun CI and platform release checks, update notes, and create a separate immutable Stable tag.
+- Never infer approval from a green CI run.
+
+## Separate Legacy Stable track
 
 - Branch: `legacy-stable`.
-- This is a preservation release of the uploaded legacy Windows application, not the clean-room rebuild.
-- The package must retain the application's original MIT license and include third-party notices.
-- No reaction images or GIFs may be included until redistribution rights are verified. “Absolute Cinema” is explicitly excluded.
-- No calibration/custom-gesture data, virtual environment, cached bytecode, or bundled model weights.
-- Users may add their own image/GIF assets.
-- The legacy package is not a guarantee of hardware-tested compatibility; Windows webcam, GUI/tray, MediaPipe inference, and OBS Virtual Camera acceptance remain unverified.
-- Legacy Stable must never be used as the source of clean-room Beta or Stable code.
+- Preserves the original It's Giving app under its original MIT license and third-party notices.
+- One-time Windows x64 package only; not the clean-room implementation or a Beta promotion.
+- Build workflow: `.github/workflows/legacy-stable-windows.yml`.
+- Workflow checks out `legacy-stable`, scans source inputs for user media/model files and private data, builds with PyInstaller on Windows, generates a dependency version/license inventory, verifies expected package files, generates SHA-256, and uploads an Actions artifact.
+- A separate release job has `contents: write` permission only when the pushed commit message begins `release:`. It creates or updates the one-time `legacy-v1.0.0` GitHub Release after the build job succeeds.
+- The existing release named `Legacy-Stable` contains only the source ZIP; it is not the Windows EXE release.
+- No user reaction media, personal calibration data, local virtualenv, or model weights are included.
+- Target-PC webcam, tray, inference, and OBS behavior still require validation.
 
-## GitHub Actions and platform builds
+## GitHub Actions
 
-Planned workflows:
-- `.github/workflows/ci.yml`: pull-request checks and unit tests.
-- `.github/workflows/beta.yml`: build clean-room artifacts for Beta tags/branch updates.
-- `.github/workflows/stable.yml`: publish clean-room artifacts only after an approved Stable tag.
-- Windows EXE: GitHub-hosted Windows runner.
-- Android APK: GitHub-hosted Linux runner with pinned JDK/Android SDK/Gradle.
+- Beta CI: lint and core tests on Ubuntu and Windows.
+- Legacy Windows build: isolated branch and hosted Windows runner.
+- Clean-room Windows build: add after the Windows app entry point exists.
+- Android build: add after mobile stack and app entry point are selected.
+- Stable publishing: only after explicit approval of a specific tested Beta tag.
 
 ## Signing and secrets
 
-- Early Beta builds can be unsigned.
-- Android public release signing needs a release keystore and credentials in GitHub Actions secrets/environments.
-- Windows code signing is optional and needs a certificate plus protected secrets.
 - Never commit signing keys, passwords, API tokens, camera samples, or private recordings.
-- Keep workflow permissions least-privilege; grant `contents: write` only to release jobs that publish GitHub Releases.
-
-## Required release gates
-
-1. Automated tests and static checks pass.
-2. Windows and/or Android packaging succeeds on hosted runners.
-3. Third-party license inventory and notices are complete.
-4. Privacy/security review and release notes are current.
-5. Device acceptance is recorded (Windows camera/OBS, Android camera lifecycle).
-6. User explicitly approves the exact clean-room Beta tag before clean-room Stable promotion.
+- Keep workflow permissions least-privilege.
+- Grant `contents: write` only to the gated release job.
