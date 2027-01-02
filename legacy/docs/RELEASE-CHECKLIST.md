@@ -1,25 +1,29 @@
 # Legacy Stable release checklist
 
-## Build/package
+## Build and publication
 
-- [x] Original source preserved under its original MIT notice.
-- [x] Runtime and packaging dependencies pinned.
-- [x] Build isolated in a clean Python 3.12 virtual environment.
-- [x] Source inputs checked for private media/model data.
+- [x] Original application source preserved under its original MIT notice.
+- [x] Runtime and packaging dependencies pinned and built in a clean Python 3.12 environment.
+- [x] Source tree checked for user media/model files and private calibration/configuration.
 - [x] Dependency/version/license inventory generated.
 - [x] pyvirtualcam v0.15.0 corresponding source and GPL-2.0 license included.
 - [x] pystray LGPL-3.0 notice included.
-- [x] Windows x64 EXE and package built by GitHub Actions.
-- [x] Package contents inspected and SHA-256 verified.
-- [ ] Physical Windows startup, webcam, tray and inference test.
-- [ ] OBS Virtual Camera acceptance on target hardware.
-- [ ] User approval for GPL-2.0-compatible binary distribution.
-- [ ] Permanent GitHub EXE release.
+- [x] Windows x64 EXE built and packaged by GitHub Actions.
+- [x] User approved GPL-compatible binary distribution obligations.
+- [x] Gated release workflow succeeded: [run 53299532220](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53299532220).
+- [x] Permanent GitHub release published: [legacy-v1.0.0](https://github.com/sadeque-lang/GestureVision-Studio/releases/tag/legacy-v1.0.0).
+- [x] Windows ZIP and SHA256SUMS attached to release.
 
-## Before publication
+## Remaining acceptance
+
+- [ ] Install and launch on physical target Windows hardware.
+- [ ] Verify webcam capture, inference/model download, tray behavior and recovery.
+- [ ] Verify OBS Virtual Camera selection and output in target streaming/recording software.
+- [ ] Record hardware test results before describing the build as production-accepted.
+
+## Distribution rules
 
 - Keep the EXE, corresponding source archive and all license notices together.
-- Attach the SHA-256 file and verify it against the exact ZIP.
 - Do not add reaction media, personal calibration data, model weights or local environments.
-- Do not describe CI build success as physical hardware acceptance.
-- Do not publish until user approval and target-PC acceptance are complete.
+- The app downloads MediaPipe task models on first launch.
+- Build/release success does not prove physical webcam/OBS compatibility.
