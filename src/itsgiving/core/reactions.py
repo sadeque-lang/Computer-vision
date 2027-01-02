@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from collections.abc import Iterable
 from heapq import heappop, heappush
 from itertools import count
-from typing import Iterable
 
 from .models import GestureCandidate, GestureEvent
 
