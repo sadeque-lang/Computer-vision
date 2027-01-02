@@ -5,104 +5,112 @@ Repository: `sadeque-lang/GestureVision-Studio`
 
 ## Scope
 
-Checked live repository metadata, branch list/protection, recursive trees for `main`, `beta`, and `legacy-stable`, open PRs, Actions runs/jobs/logs/artifacts, release metadata, workflow/source files, and both uploaded ZIP archives. The audit separates source state, CI, packaged artifacts, and real-device acceptance.
+Checked live repository metadata, branch protection, recursive trees for `main`, `beta`, and `legacy-stable`, PRs, Actions runs/jobs/logs/artifacts, release metadata, workflows, legacy source, and both uploaded ZIP archives. Downloaded and inspected the final Windows Actions artifact and its nested product/source ZIPs.
 
-## Verified repository facts
+## Repository state
 
-- Default branch: `main`; branch protection is enabled.
-- `beta` contains the clean-room Python core and CI.
-- `legacy-stable` contains the original legacy app source and its Windows package workflow.
-- PR #6 (workflow repair) and PR #7 (fresh documentation/audit) are merged.
-- PR #8 is the follow-up workflow enhancement for dependency inventory and gated release publication.
-- Existing GitHub release `Legacy-Stable` contains the legacy source ZIP only, not the Windows executable.
-- No clean-room Windows app, Android client, or deployed website source exists in this repository.
+- Default branch `main` is protected.
+- `beta` contains the clean-room platform-neutral Python core and tests.
+- `legacy-stable` contains the original app and isolated Windows packaging workflow.
+- PRs #6–#11 are merged; main remains protected.
+- The existing release `Legacy-Stable` contains only the earlier source ZIP, not the Windows EXE.
+- No clean-room Windows app, Android client, or product website source exists in this repository.
 
 ## What worked
 
 1. Repository rename, protected main, and separation of clean-room Beta from legacy source.
-2. Beta CI run 53164071489 passed on Ubuntu and Windows with Ruff and seven tests.
-3. Legacy Windows source checkout, validation, Python 3.12 setup, dependency installation, and PyInstaller build.
-4. Corrected source-only scan and distribution assembly.
-5. Legacy run 53295621847 completed successfully and uploaded artifact 18464362538.
-6. Artifact was downloaded and inspected. It contains the expected executable and legal/README files; the nested ZIP checksum was independently verified.
+2. Beta CI on Ubuntu and Windows: Ruff and seven deterministic tests passed; later documentation-sync CI runs passed.
+3. Legacy source checkout, pinned Python dependencies, clean build virtual environment, dependency/license inventory, and exact pyvirtualcam source retrieval.
+4. PyInstaller Windows x64 build and package assembly.
+5. Artifact 18465666495 downloaded and inspected; required EXE, license texts, dependency inventory, and corresponding-source archives were present.
+6. Product ZIP SHA-256 independently recomputed and matched.
 
 ## What failed and why
 
-### Confirmed Legacy packaging failure
+### Scanner failure
 
-Run 53172706127 completed dependency installation and PyInstaller successfully, then failed at the post-build scan. The scan searched every file in the compiled PyInstaller folder and treated dependency-provided images as forbidden user media. This was a boundary error: dependencies legitimately include icons/sample images.
+Run 53172706127 failed after PyInstaller had succeeded because the scanner inspected dependency-bundled resources as if they were user reaction assets. The corrected workflow scans source inputs and blocked private-data folders before packaging.
 
-The correction scans the original `legacy/app` source inputs for user media/model files and blocked private folders before packaging. It then verifies the expected EXE and documentation in the output. It does not scan dependency-bundled resources as user reaction media.
+### Release-job failure
 
-### Earlier no-job runs
+Run 53296288622 passed the Windows build and artifact upload, but the separate release job failed because `gh release create --target` ran without a local Git checkout. PR #9 added checkout of the exact triggering commit. A later run verified the updated build path; the final run skipped release publishing because it was not a release-prefixed push.
 
-Several earlier runs failed before runner allocation and exposed no job logs. Their exact causes were not established; do not invent a cause.
+### Frozen EXE preflight
 
-### Documentation drift
+Static inspection found that `preflight()` invoked `sys.executable -c`. In a PyInstaller-frozen application, `sys.executable` points to the packaged EXE; relaunching it with `-c` can fail argument parsing. The legacy source now skips that subprocess preflight when frozen and stores configuration/models/calibration/user assets beside the EXE instead of inside `_internal`. The final build compiles this patch, but runtime acceptance still requires a real Windows test.
 
-Main and Beta contained stale product/repository naming and contradictory status statements. PR #7 refreshes canonical docs; Beta was also updated separately.
+### License error
 
-### Release metadata gap
+The old notice incorrectly labelled `pyvirtualcam` MIT. Upstream metadata identifies pyvirtualcam 0.15.0 as GPL-2.0; its maintainer explains that it includes GPL-licensed native virtual-camera code. `pystray` is LGPL-3.0. PR #10 corrected the notices and added GPL/LGPL license texts, exact pyvirtualcam v0.15.0 source with submodules, and a corresponding-source archive. The app's own source retains MIT; the combined binary must comply with the bundled component licenses.
 
-The first successful artifact included direct third-party notices, but not an automatically generated full installed-package dependency/license inventory. PR #8 adds a pip freeze manifest and a pip-licenses table, and a separate least-privilege publish job.
+### Build environment contamination
 
-## Artifact inspection
+The first dependency inventory included runner-global packages. PR #11 moved the build into a clean venv and pinned PyInstaller/pip-licenses. The final dependency inventory contains 32 packages and excludes unrelated runner packages such as pipx.
 
-- Actions run: [53295621847](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53295621847)
-- Artifact ID: `18464362538`.
-- Artifact ZIP: approximately 107 MB.
-- Inner product ZIP: 107,879,283 bytes.
-- SHA-256: `B1779074A577AE7A7A6764647AA89EC7DC11C8EE6DDA0FF4366D5B28AE49C141`.
-- Required files found: EXE, LICENSE, THIRD_PARTY_NOTICES.md, README.txt.
+## Final artifact inspection
+
+- Workflow run: [53297265873](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53297265873)
+- Artifact ID: `18465666495`, name `ItsGiving-Legacy-Stable-Windows-x64`.
+- Actions artifact: 113,643,904 bytes; expires 2027-02-01.
+- Product ZIP: 114,444,943 bytes.
+- SHA-256: `51982A5489432136B38646BF7C4C5DE7FC0F718F63E9792E65D0A96B36F19888`.
+- Required EXE and documentation/license files: present.
+- `CORRESPONDING_SOURCE.zip`: present; contains application source, exact pyvirtualcam v0.15.0 source archive, GPL license and dependency inventory.
+- pyvirtualcam source commit: `dbac4732168c21f1337e30182957130f678aa058`.
+- pystray LGPL text and pyvirtualcam GPL text: present.
 - Model-weight extensions (.task, .tflite, .onnx, .pt, .pth, .safetensors): none found.
-- Image/GIF files in the compiled bundle are third-party dependency resources, including Matplotlib/Tk sample/icon resources. User reaction assets were excluded at source scan.
-- The EXE has not been launched on a physical Windows desktop; webcam and OBS behavior are unverified.
+- No user reaction collection or personal calibration/configuration data found.
+- Some image/GIF resources from third-party dependencies remain in the PyInstaller bundle; these are not user reaction assets.
+- The EXE has not been launched on a physical Windows desktop; webcam, tray, inference and OBS acceptance remain unverified.
+- The publish job was skipped; no permanent Windows GitHub Release exists yet.
 
 ## Uploaded archive hygiene
 
 ### It's Giving archive
 
-- Approx. 149.3 MB, 5,615 ZIP entries.
-- 5,564 entries under a local `.venv`.
-- 31 entries under the reaction-assets directory.
-- Do not commit the full archive.
+- Approx. 149.3 MB and 5,615 entries.
+- 5,564 local `.venv` entries and 31 reaction-asset entries.
+- Do not commit wholesale.
 
 ### Virtual Hand Clone archive
 
-- Approx. 116.8 MB, 3,483 ZIP entries.
-- 3,290 entries under a local `.venv`.
-- 66 generated Godot `.godot` entries and 54 `.git` entries.
-- Contains generated/IDE state and a bundled model. Research reference only; do not copy wholesale.
+- Approx. 116.8 MB and 3,483 entries.
+- 3,290 local `.venv` entries, 66 generated `.godot` entries, 54 `.git` entries, and a bundled model.
+- Research only; do not copy wholesale.
 
-Useful research observations: two-hand, 21-point normalized XYZ landmarks and a local UDP JSON boundary. The supplied snapshot also needs explicit BGR-to-RGB conversion review, monotonic inference timestamps, guaranteed resource cleanup, and robust JSON/landmark validation in any independent implementation.
+Virtual Hand Clone's useful concept is a two-hand 21-point normalized XYZ landmark stream over localhost UDP JSON. The supplied snapshot also needs explicit BGR/RGB conversion review, monotonic timestamps, guaranteed cleanup, and packet/landmark validation if reimplemented.
 
 ## What not to repeat
 
-- Do not commit complete development ZIPs, virtual environments, generated Godot state, user media, calibration data, recordings, or model weights.
+- Do not commit complete development ZIPs, virtual environments, generated state, user media, calibration data, recordings, or model weights.
 - Do not mix legacy app source into clean-room Beta/Stable.
 - Do not scan compiled dependency bundles for user media.
-- Do not call a PyInstaller success a release until artifact contents and checksums are inspected.
+- Do not build in the hosted runner's global Python environment.
+- Do not leave dependency versions floating when source/license compliance depends on an exact version.
+- Do not mislabel dependency licenses or distribute a binary without corresponding source and notices.
+- Do not call a PyInstaller build a release until the artifact is inspected and the checksum verified.
 - Do not infer webcam/OBS compatibility from a successful build.
-- Do not promise accuracy without held-out evaluation.
-- Do not bypass protected-main PR flow.
-- Do not claim a workflow passed without checking its exact run and artifact.
+- Do not publish the GPL-compatible binary without explicit user approval.
+- Do not make accuracy claims without held-out measurement.
 
 ## Priorities
 
 | Priority | Finding | Action |
 |---|---|---|
-| P0 | Legacy release still needs a permanent GitHub Release asset | Validate PR #8, rebuild with dependency inventory, then publish via gated job |
-| P1 | Clean-room Windows app not implemented | Build camera, UI, virtual-camera and reaction adapters in Beta |
-| P1 | No physical OBS acceptance | Test on target Windows hardware |
+| P0 | Permanent Legacy release awaits license approval | Ask user to approve GPL-2.0-compatible distribution or choose dependency replacement |
+| P0 | Legacy EXE lacks target-PC acceptance | Test startup, webcam, tray, inference and OBS on Windows |
+| P1 | Clean-room Windows app not implemented | Implement capture/UI/virtual-camera/reaction adapters in Beta |
 | P1 | No gesture evaluation | Define held-out protocol and measure per-class/false-trigger metrics |
-| P2 | Beta package metadata and docs | Keep project name consistent; preserve module namespace until migration is tested |
-| P2 | Historical branches remain | Prune only after checking no work depends on them |
-| P2 | No product website in this repo | Track site separately; do not claim it is live here |
+| P2 | No product website in this repository | Track site separately; do not claim it is live here |
 
 ## Evidence
 
 - [Repository](https://github.com/sadeque-lang/GestureVision-Studio)
-- [Beta CI](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53164071489)
-- [Failed scanner run](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53172706127)
-- [Successful Legacy build](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53295621847)
-- [Existing source-only Legacy release](https://github.com/sadeque-lang/GestureVision-Studio/releases/tag/Legacy)
+- [Latest Beta CI](https://github.com/sadeque-lang/GestureVision-Studio/actions)
+- [Legacy scanner failure](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53172706127)
+- [Legacy build and release-job failure](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53296288622)
+- [Final Windows build and artifact](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53297265873)
+- [pyvirtualcam v0.15.0](https://github.com/letmaik/pyvirtualcam/tree/v0.15.0)
+- [pyvirtualcam GPL rationale](https://github.com/letmaik/pyvirtualcam/issues/4)
+- [PyInstaller license exception](https://www.pyinstaller.org/en/stable/license.html)
+- [pystray license](https://github.com/moses-palmer/pystray)
