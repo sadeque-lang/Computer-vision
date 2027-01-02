@@ -60,3 +60,11 @@ class GestureEvent:
     confidence: float
     timestamp_ms: int
     track_id: str | None = None
+
+    def __post_init__(self) -> None:
+        if not self.gesture_id.strip():
+            raise ValueError("gesture_id cannot be empty")
+        if not isfinite(self.confidence) or not 0.0 <= self.confidence <= 1.0:
+            raise ValueError("confidence must be between 0 and 1")
+        if self.timestamp_ms < 0:
+            raise ValueError("timestamp_ms must be non-negative")
