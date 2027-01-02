@@ -19,6 +19,8 @@ jobs:
     name: Build Windows x64 package
     runs-on: windows-latest
     timeout-minutes: 90
+    permissions:
+      contents: read
     steps:
       - name: Checkout isolated legacy source
         uses: actions/checkout@v5
@@ -90,6 +92,7 @@ jobs:
           Copy-Item "legacy/app/dist/ItsGiving-Legacy-Stable/*" $out -Recurse -Force
           Copy-Item "legacy/LICENSE" "$out/LICENSE"
           Copy-Item "legacy/THIRD_PARTY_NOTICES.md" "$out/THIRD_PARTY_NOTICES.md"
+          Copy-Item "legacy/app/RELEASE_NOTES.md" "$out/RELEASE_NOTES.md"
           @"
           GestureVision Studio — Legacy Stable
 
@@ -103,6 +106,7 @@ jobs:
             "$out/ItsGiving-Legacy-Stable.exe",
             "$out/LICENSE",
             "$out/THIRD_PARTY_NOTICES.md",
+            "$out/RELEASE_NOTES.md",
             "$out/README.txt"
           )
           foreach ($path in $requiredPackageFiles) {
@@ -122,3 +126,37 @@ jobs:
             SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
+
+  publish-release:
+    name: Publish approved Legacy Stable release
+    if: github.event_name == 'push' && startsWith(github.event.head_commit.message, 'release:')
+    needs: build-windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified build artifact
+        uses: actions/download-artifact@v6
+        with:
+          name: ItsGiving-Legacy-Stable-Windows-x64
+          path: release-assets
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: legacy-v1.0.0
+        shell: bash
+        run: |
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" \
+              release-assets/ItsGiving-Legacy-Stable-Windows-x64.zip \
+              release-assets/SHA256SUMS.txt \
+              --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$RELEASE_TAG" \
+              release-assets/ItsGiving-Legacy-Stable-Windows-x64.zip \
+              release-assets/SHA256SUMS.txt \
+              --target "$GITHUB_SHA" \
+              --title "GestureVision Studio — Legacy Stable (Windows x64)" \
+              --notes "One-time legacy Windows x64 package. Includes the original application and required notices. User reaction media, personal calibration data, local virtual environments and bundled model weights are excluded. The app downloads its MediaPipe task models on first launch. Webcam, tray, inference and OBS Virtual Camera behavior still require validation on the target Windows PC."
+          fi
