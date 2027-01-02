@@ -13,6 +13,12 @@ Audited the live `main`, `beta`, and `legacy-stable` trees; latest Actions runs;
 - The only existing GitHub Release is the earlier source-only `Legacy-Stable` release. The new EXE is an Actions artifact, not a permanent release.
 - No clean-room Windows app, Android client, or product website source exists in this repository.
 
+## Latest clean-room Beta increment
+
+- Added immutable `FramePacket`, `FrameSource`/`FrameSink` adapter protocols, and a thread-safe single-slot `LatestFrameBuffer` that replaces stale unread frames and rejects out-of-order sequence/timestamp values.
+- Added six tests covering validation, stale-frame replacement, ordering, close behavior and timeout validation.
+- [Beta CI run 53298370935](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53298370935) passed lint and tests on Ubuntu and Windows.
+
 ## What worked
 
 - Repository rename, protected main, and separation of legacy and clean-room tracks.
