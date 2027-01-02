@@ -31,7 +31,9 @@ Build a reliable Windows gesture-controlled camera/reaction application with OBS
 - Re-audited branches, PRs, Actions, releases, uploaded archives and source.
 - Corrected source scanner, release checkout, frozen EXE preflight, dependency licenses and contaminated build environment.
 - Final Legacy Windows build run 53297265873 passed. Artifact 18465666495 was inspected and checksum-verified; GPL/LGPL notices and corresponding source are included.
-- PRs #6–#14 merged. Main remains protected.
+- PRs #6–#15 merged. Main remains protected; no open PRs remain.
+- Beta frame-pipeline CI run 53298370935 passed on Ubuntu and Windows; docs-sync CI run 53298528463 also passed.
+- Remaining cleanup: obsolete topic branches from squash-merged PRs still exist remotely and need pruning.
 - Removed duplicate legacy upload-instruction files and stale placeholders; rewrote the legacy app README as a real source/build guide.
 - Began the clean-room frame pipeline: added immutable `FramePacket`, `FrameSource`/`FrameSink` protocols and a thread-safe single-slot `LatestFrameBuffer` that drops stale frames and rejects out-of-order input. Added six focused tests; run 53298370935 passed Ruff and the full test suite on Ubuntu and Windows.
 
