@@ -10,50 +10,54 @@ Build a reliable, configurable gesture-controlled camera/reaction application fo
 
 ### 2026-10 to 2026-11 — original app requirements and audit
 
-The earlier Windows app was requested to support configurable camera/output dimensions, resizable UI and preview, gesture detection toggle without stopping virtual camera, automatic tray minimization, custom gesture/image calibration, manual gesture priority, multi-hand support, broad image formats, GIF timing, compressed assets, and universal reaction delay. The user later clarified that a single-file executable was not required for the redesigned streaming/recording-focused app.
+Requirements included configurable camera/output dimensions, resizable UI/preview, gesture detection toggle without stopping virtual camera, automatic tray minimization, custom gesture/image calibration, manual gesture priority, multi-hand support, broad image formats, GIF timing, compressed assets, and universal reaction delay. Streaming/recording performance was prioritized over a single-file executable.
 
-A separate source ZIP was supplied for audit. The uploaded snapshot included a local virtual environment and reaction assets, so the entire archive was not suitable for repository upload.
+The supplied Windows source ZIP contained a local virtual environment and reaction assets, so the entire archive was not suitable for GitHub upload.
 
 ### 2027-01-01 — repository and clean-room foundation
 
 - Repository renamed to `sadeque-lang/GestureVision-Studio`.
-- Protected `main` branch established.
+- Protected `main` established.
 - Clean-room governance, Apache-2.0 policy, safety boundaries, architecture, research, release policy, and directory scaffold added.
 - `beta` branch created for active clean-room implementation.
-- Initial platform-neutral core added: 21-landmark data contract, gesture candidate/event models, validated configuration, and temporal gesture gate.
+- Platform-neutral core added: 21-landmark data contract, gesture candidate/event models, validated config, and temporal gesture gate.
 - Cross-platform CI added for Python 3.12 on Ubuntu and Windows.
 - Beta CI run 53164071489 passed Ruff and seven pytest cases.
-- Original legacy app source added to the separate `legacy-stable` branch with its original MIT license and third-party notices.
-- Legacy source release uploaded as a ZIP. That release contains source only, not a Windows executable.
-- Virtual Hand Clone archive reviewed as a research reference; no source or model was imported.
+- Original legacy app source added to `legacy-stable` with its original MIT license and third-party notices.
+- Source-only Legacy release uploaded; it does not contain the Windows EXE.
+- Virtual Hand Clone reviewed as a research reference; no code/model imported.
 
-### 2027-01-02 — fresh audit and Legacy packaging repair
+### 2027-01-02 — audit, packaging repair, and docs
 
-- Repository branches, PRs, Actions runs, release assets, and recursive file trees rechecked.
-- Legacy Windows run 53172706127 confirmed that dependency installation and PyInstaller EXE creation succeeded.
-- That run failed because the post-build scanner rejected dependency-bundled image resources. The scanner was moved to the source-input boundary to check only user media/model assets and private data folders.
-- The follow-up workflow run 53295621847 is the current build evidence to verify before declaring the Legacy artifact complete.
-- Documentation refresh prepared to correct old repository/product naming and stale status claims.
+- Rechecked repository branches, PRs, Actions runs, releases, and recursive file trees.
+- Run 53172706127 confirmed that dependency installation and PyInstaller EXE creation succeeded, but the distribution scan failed because it rejected third-party dependency images.
+- Moved the exclusion scan to source inputs; run 53295621847 then passed all build/package/upload steps.
+- Downloaded and inspected artifact 18464362538; verified EXE and legal/README files and independently recomputed SHA-256.
+- Refreshed README, status, roadmap, research, release policy, project history, and audit documentation.
+- Renamed Beta distribution metadata to `gesturevision-studio-core` while retaining the existing internal `itsgiving` import namespace for now.
+- Updated CI actions to current major versions.
+- Added a follow-up workflow proposal for installed dependency inventory and gated release publishing.
 
 ## What worked
 
 - Branch isolation and protected main.
-- Cross-platform clean-room core CI.
-- Legacy Python 3.12 dependency installation.
-- PyInstaller on a hosted Windows runner.
-- Excluding local virtual environments, calibration/custom gesture data, user reaction media, and model weights from the legacy source upload.
+- Clean-room core CI.
+- Legacy dependency installation and PyInstaller on hosted Windows.
+- Source-only user media/model scan.
+- Artifact packaging, upload, download, and checksum verification.
 
 ## What failed and why
 
-- Initial Legacy workflow runs failed before job allocation; no logs were available to establish exact causes.
-- The first fully allocated run built the EXE, but the package scan failed because it inspected all files in the PyInstaller bundle, including legitimate dependency resources. This was a scanner design error, not a PyInstaller error.
-- Documentation was inconsistent across branches because updates were recorded in Beta but not reflected in the main README/status.
+- Early legacy runs failed before runner allocation; logs were unavailable, so no exact cause was established.
+- Run 53172706127 failed because a scanner checked compiled dependencies rather than source inputs.
+- Docs drifted across branches and retained old product/repository names; a canonical audit refresh corrected this.
+- The first successful package did not yet include a full generated transitive dependency/license table; PR #8 adds that before permanent publication.
 
 ## Decisions to preserve
 
 - Legacy Stable remains separate and one-time.
 - Clean-room Beta is the only active product-development branch.
 - Clean-room Stable requires explicit user approval of an exact Beta version.
-- No complete archive uploads or user data in Git.
+- No full archive uploads or private user data in Git.
 - No accuracy promises without held-out measurement.
-- No release claim without artifact inspection and platform acceptance.
+- No release claim without artifact inspection, checksum, legal inventory, and platform acceptance.
