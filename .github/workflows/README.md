@@ -3,14 +3,15 @@
 ## Current workflows
 
 - `ci.yml` on `beta`: lint and deterministic core tests on Ubuntu and Windows.
-- `legacy-stable-windows.yml` on `legacy-stable`: one-time Windows x64 PyInstaller package. The workflow checks source inputs for user media/model files, builds on a hosted Windows runner, verifies required output files, writes SHA-256, and uploads a 30-day artifact.
+- `legacy-stable-windows.yml` on `legacy-stable`: one-time Windows x64 PyInstaller package. It scans source inputs for user media/model files, builds on a hosted Windows runner, generates installed dependency and license inventory, verifies expected output, writes SHA-256, and uploads an Actions artifact.
+- The legacy workflow's separate publish job runs only when a push commit message starts with `release:`. It has `contents: write` permission; the build job remains read-only.
 
 ## Release safety
 
 - Legacy workflow checks out `legacy-stable` explicitly and does not build clean-room Beta source.
-- The source scan is intentionally performed before PyInstaller packaging. Third-party dependency bundles may contain icons or image resources; those are not user reaction media.
-- No GitHub Release is created automatically by the build workflow. Inspect the artifact and checksum first, then publish deliberately.
-- Main branch is protected; changes to main workflow definitions go through pull requests.
+- Source scan runs before PyInstaller. Third-party dependency bundles may contain icons/sample resources; those are not user reaction media.
+- No release is published on ordinary source changes. The gated release job runs only after a deliberate release-prefixed commit and a successful build.
+- Main branch is protected; workflow definitions on main are changed through PRs.
 
 ## Planned workflows
 
