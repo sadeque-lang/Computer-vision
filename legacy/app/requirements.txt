@@ -1,9 +1,9 @@
-# Windows x64 / Python 3.12 recommended. Latest stable compatible package lines.
-mediapipe>=0.10.35,<1.0
-opencv-contrib-python==4.11.0.86  # Compatible with NumPy 1.x and MediaPipe on Python 3.12
-numpy>=1.26,<2
-protobuf>=4.25.3,<6
-pyvirtualcam>=0.13
-Pillow>=10.0
-
-pystray>=0.19.5
+# Reproducible Windows x64 / Python 3.12 legacy package.
+# Keep pyvirtualcam pinned to the exact source revision collected by the build workflow.
+mediapipe==0.10.35
+opencv-contrib-python==4.11.0.86
+numpy==1.26.4
+protobuf==5.29.6
+pyvirtualcam==0.15.0
+Pillow==13.1.0
+pystray==0.19.5
