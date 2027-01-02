@@ -25,6 +25,10 @@ This is a one-time packaged build of the original It's Giving Windows applicatio
 
 Some image/GIF resources shipped by third-party runtime packages (for example, UI/library icons and sample resources) remain in the PyInstaller bundle. These are not user reaction assets.
 
+## Licensing
+
+The application source retains its original MIT notice. The packaged Windows executable also includes `pyvirtualcam 0.15.0` (GPL-2.0) and `pystray 0.19.5` (LGPL-3.0). The combined binary distribution must comply with those component licenses. The package includes the GPL-2.0 license, pyvirtualcam v0.15.0 corresponding source (including submodules), pystray LGPL text, and an application/dependency source archive. See `THIRD_PARTY_NOTICES.md`.
+
 ## Packaging fixes
 
 - In frozen PyInstaller builds, the MediaPipe preflight no longer attempts to relaunch the EXE as if it were `python.exe`.
