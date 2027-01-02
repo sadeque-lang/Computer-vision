@@ -19,7 +19,7 @@ Default branch: `main` (protected)
 
 - Main branch protection and separation of clean-room Beta from legacy source.
 - Beta core: 21-landmark observation contract, gesture candidate/event models, validated configuration, temporal stability gate, immutable frame packet contract, camera/output adapter protocols, and bounded latest-frame buffer.
-- Ruff and 13 deterministic tests pass on Python 3.12, Ubuntu and Windows. Latest Beta CI: [53298370935](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53298370935).
+- Ruff and 13 deterministic tests pass on Python 3.12, Ubuntu and Windows. Latest code/test CI: [53298370935](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53298370935); subsequent docs-sync CI: [53298528463](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53298528463).
 - Legacy Windows x64 build: [run 53297265873](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53297265873).
 - Legacy artifact ID `18465666495`; ZIP SHA-256 `51982A5489432136B38646BF7C4C5DE7FC0F718F63E9792E65D0A96B36F19888`.
 - Legacy package includes EXE, dependency inventory, corrected license notices, GPL/LGPL license texts, pyvirtualcam v0.15.0 corresponding source and application source archive.
