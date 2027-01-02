@@ -1,41 +1,47 @@
 # Research references and clean-room use policy
 
-Research snapshot: 2027-01-01. These references inform technical choices only. We will not copy source code, model weights, datasets, UI assets, calibration data, or media from these projects into the clean-room implementation.
+Research snapshot: 2027-01-02. These sources inform requirements and technical choices only. No source code, model weights, datasets, UI assets, calibration data, or media from reference projects are copied into the clean-room implementation.
 
-## Official MediaPipe documentation
+## Official runtime references
 
-- Gesture Recognizer: https://developers.google.com/edge/mediapipe/solutions/vision/gesture_recognizer
-  - Useful for understanding real-time gesture categories, landmarks, handedness, and streaming modes.
-- Hand Landmarker: https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker
-  - Useful as a candidate runtime and data-contract reference for 21-point landmarks and multi-hand tracking.
+- MediaPipe Gesture Recognizer: https://developers.google.com/edge/mediapipe/solutions/vision/gesture_recognizer
+- MediaPipe Hand Landmarker: https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker
 
-Any chosen runtime/model must be separately checked for its version, license, telemetry/network behavior, supported OS/ABI, and redistribution terms before adoption.
+Before adopting a runtime/model, verify exact version, OS/ABI support, license, model card/terms, telemetry/network behavior, and redistribution rights.
 
 ## Independent project references
 
-- Kazuhito00 hand gesture recognition: https://github.com/Kazuhito00/hand-gesture-recognition-using-mediapipe
-  - Study the separation of normalized static keypoints and temporal point-history classification. No code or trained model will be copied.
-- PINTO0309 ONNX hand gesture recognition: https://github.com/PINTO0309/hand-gesture-recognition-using-onnx
-  - Study inference backend separation and conversion considerations. No code or model will be copied.
-- Handy Android gesture app: https://github.com/Kush-8912/Handy
-  - Study the CameraX/Kotlin lifecycle and temporal stability patterns. No code, model, or UI assets will be copied.
-- Virtual Hand Clone was supplied as a local archive and inspected for full-landmark/two-hand behavior. No code or assets from it will be imported.
+- Kazuhito00 hand gesture recognition: https://github.com/Kazuhito00/hand-gesture-recognition-using-mediapipe — study static keypoints and temporal point-history classification; no code/model copied.
+- PINTO0309 ONNX hand gesture recognition: https://github.com/PINTO0309/hand-gesture-recognition-using-onnx — study inference backend separation and conversion; no code/model copied.
+- Handy Android gesture app: https://github.com/Kush-8912/Handy — study CameraX/Kotlin lifecycle patterns; no code/model/UI copied.
+- Virtual Hand Clone: https://github.com/trflorian/virtual-hand-clone — supplied archive reviewed as an MIT-licensed research reference by Florian Trautweiler (2024). Useful concept: two-hand, 21-point normalized XYZ landmarks and decoupled local UDP JSON output. No source, model, or assets imported.
+
+### Virtual Hand Clone audit notes
+
+The supplied snapshot appears to pass OpenCV BGR frames to MediaPipe as SRGB without explicit BGR-to-RGB conversion, uses wall-clock timestamps for video inference, does not guard all capture/socket cleanup with `finally`, and assumes valid JSON/complete landmark arrays on the Godot receiver. Any independent implementation should explicitly convert color space, use monotonic timestamps, guarantee cleanup, validate packet schema/landmark counts, and handle malformed or stale packets.
+
+The archive includes duplicate Godot 4.6/4.7 project trees, generated `.godot` state, a `.git` directory, IDE metadata, a local Python environment, and a bundled model. Do not copy it wholesale.
+
+## Uploaded archive hygiene
+
+- It's Giving archive: approximately 149.3 MB and 5,615 ZIP entries, including 5,564 local `.venv` entries and 31 reaction-asset entries.
+- Virtual Hand Clone archive: approximately 116.8 MB and 3,483 entries, including 3,290 local `.venv` entries, 66 generated Godot `.godot` entries, and 54 `.git` entries.
+- Both are development snapshots/research inputs, not source distributions to commit wholesale.
 
 ## Packaging references
 
-- PyInstaller: https://pyinstaller.org/en/stable/ — candidate Windows packager; Windows package is built on Windows.
-- GitHub-hosted runner documentation: https://docs.github.com/en/actions/reference/runners/github-hosted-runners — use Windows runners for EXE packaging and Linux runners for Android packaging.
-- Android packaging stack will be selected after a small camera/inference prototype; avoid assuming desktop Python dependencies can be packaged unchanged into APK.
+- PyInstaller: https://pyinstaller.org/en/stable/
+- GitHub-hosted runners: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
 
 ## Selection criteria
 
-1. Supported Python/OS/ABI versions and active maintenance.
+1. Supported OS, Python/ABI/API versions, and active maintenance.
 2. License and model/dataset redistribution terms.
-3. Offline/local processing capability and transparent network behavior.
+3. Local/offline processing and transparent network behavior.
 4. Performance on modest CPU/mobile hardware.
 5. Reproducible installation and packaging.
-6. Testability and ability to measure false activations, latency, and per-class performance.
+6. Testability of false activations, latency, and per-class performance.
 
 ## Third-party register
 
-Before a dependency, model, dataset, or asset is added, record its name, version/commit, origin URL, copyright holder, license, redistribution status, required notices, checksum, and modifications. Release packaging must include corresponding notices and an SBOM.
+Before a dependency, model, dataset, or asset is added, record name, exact version/commit, origin URL, copyright holder, license, redistribution status, notices, checksum, and modifications. Releases must include a dependency inventory/SBOM and all required notices.

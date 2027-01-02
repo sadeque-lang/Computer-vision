@@ -1,37 +1,64 @@
 # Project status
 
-Last reviewed: 2027-01-01
+Last audited: 2027-01-02  
+Repository: `sadeque-lang/GestureVision-Studio`  
+Default branch: `main` (protected)
 
-## Repository and release decisions
+## Current state at a glance
 
-- Repository: `sadeque-lang/Computer-vision` (public; default branch `main`).
-- Product: It's Giving, to be rebuilt independently.
-- License for original clean-room code/docs: Apache-2.0.
-- Release channels: Beta and Stable.
-- Stable promotion requires explicit user confirmation of the exact Beta version tag.
-- Build system: GitHub Actions hosted Windows/Linux runners; no self-hosted PC/VM.
+| Track | Branch | State | Verified evidence |
+|---|---|---|---|
+| Governance/docs | `main` | Foundation exists; this audit refresh is proposed via PR | Main branch tree and protection inspected |
+| Clean-room core | `beta` | Early platform-neutral core only | CI run 53164071489 passed on Ubuntu and Windows |
+| Legacy app | `legacy-stable` | Original source preserved; Windows packaging workflow is being repaired | Latest workflow run must be checked before claiming artifact success |
+| Windows clean-room app | `beta` | Not implemented | No desktop UI, camera adapter, OBS adapter, or EXE |
+| Android | planned | Not implemented | No Android client or APK |
+| Live product website | not in this repository | No site source/deployment found in this repository audit | Repository tree contains no web app/site project |
 
-## Clean-room boundary
+## What is implemented
 
-The uploaded It's Giving and Virtual Hand Clone archives were inspected only to understand desired behavior, identify technical constraints, and derive requirements. Their source code, model files, calibration data, virtual environments, and media assets are excluded from the new implementation. Public projects are research references only; we will implement independently and record external dependencies/models separately.
+- Repository renamed to `GestureVision-Studio`.
+- Protected `main` branch and separate `beta` and `legacy-stable` branches.
+- Clean-room policy and Apache-2.0 governance for new implementation work.
+- Beta core data contracts for 21-landmark hand observations and gesture candidates/events.
+- Initial validated app configuration, including output dimensions, FPS, inference width, max hands, and reaction delay (default 250 ms).
+- Temporal gesture stability gate with confidence threshold, cooldown, release/re-arm, and held-gesture suppression.
+- Seven deterministic tests and Ruff lint in cross-platform CI.
+- Legacy source and notices kept separate from clean-room source.
+- Legacy Windows workflow successfully reached a Windows runner; the last inspected failed run built the EXE but failed during packaging validation because the media scanner inspected bundled third-party dependency resources as if they were user reaction assets.
 
-The prior It's Giving archive contains an MIT license naming Gazi (2026), and Virtual Hand Clone contains its own license. Those licenses are not being used as the license basis for our new code because we are not importing those projects. The prior app's image assets and bundled model files also have not been cleared for redistribution and will not be carried forward.
+## What is not implemented or not yet verified
 
-## What is completed
+- Clean-room Windows UI, preview, camera capture, OBS virtual-camera adapter, tray lifecycle, and reaction rendering.
+- Clean-room EXE or Android APK.
+- Custom gesture calibration workflow, manual priority UI, multi-hand end-to-end tracking, and GIF/WebP runtime handling.
+- Target-PC camera/OBS acceptance tests.
+- Android physical-device tests.
+- Measured gesture accuracy, false-activation rate, or performance baseline.
+- Verified Legacy Stable Windows artifact/release (until a successful current run and artifact inspection are recorded).
+- A deployed product website in this repository.
 
-- Repository created and connected.
-- Initial architecture and platform research documented.
-- Product requirements and safety boundaries captured.
-- Prior archive statically inspected for behavior requirements.
-- Prior archive compile/unit checks were historical checks on that separate codebase only; they are not tests of this new implementation.
-- No new application source has yet been written or imported.
-- No EXE/APK build or Stable release exists yet.
+## Release-track boundaries
 
-## Immediate next steps
+- `main`: governance, architecture, policies, and reviewed scaffolding.
+- `beta`: clean-room implementation and active feature work.
+- `legacy-stable`: original legacy source and one-time Windows package workflow only.
+- Do not merge legacy implementation source into `main` or `beta`.
+- Do not promote clean-room Beta to Stable without explicit approval of the exact tested Beta tag.
 
-1. Consolidate and merge the clean-room foundation documentation.
-2. Create independent specifications for V1 Windows and Android.
-3. Add the initial testable core (data contracts, gesture event state machine, configuration validation).
-4. Add CI for lint/tests, then platform package workflows as source entry points are implemented.
-5. Publish the first Beta artifact; gather device testing feedback.
-6. Promote to Stable only after explicit user approval of the tested Beta tag.
+## Current build evidence
+
+- Beta CI run: [53164071489](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53164071489), completed successfully; Ruff and seven tests on Ubuntu/Windows.
+- Legacy run [53172706127](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53172706127), failed at the distribution scan after PyInstaller successfully produced the EXE. Root cause: the scanner searched the compiled bundle, which legitimately contains image resources from third-party dependencies.
+- A corrected source-only scan was committed to `legacy-stable` as `0d4481d23a219baf4e2029faecb364446e02d061`; its follow-up run is [53295621847](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53295621847). Check this run before claiming build success.
+
+## Next milestones
+
+1. Complete and inspect the Legacy Stable artifact; publish only after artifact integrity and contents checks.
+2. Keep the clean-room Beta CI green and add tests as core contracts evolve.
+3. Implement Windows camera capture and preview behind explicit adapters.
+4. Implement OBS virtual-camera output and validate with OBS on a real Windows machine.
+5. Add reaction scheduling/rendering and settings persistence.
+6. Add gesture inference only after dependency/model licensing and runtime compatibility are verified.
+7. Prototype Android independently and decide its native camera/inference stack.
+8. Build a representative accuracy/performance evaluation protocol before making claims.

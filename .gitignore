@@ -12,13 +12,13 @@ ENV/
 .ruff_cache/
 .coverage
 htmlcov/
+*.egg-info/
+*.whl
 
 # Packaging/build
 build/
 dist/
 *.spec.bak
-*.egg-info/
-*.whl
 *.exe
 *.apk
 *.aab
@@ -41,6 +41,13 @@ captures/
 *.secret
 .env
 .env.*
+
+# Legacy app runtime/user content — never commit user media or local state
+legacy/app/assets/
+legacy/app/models/
+legacy/app/config.json
+legacy/app/calibration.json
+legacy/app/custom_gestures.json
 
 # Android / Gradle
 .gradle/
