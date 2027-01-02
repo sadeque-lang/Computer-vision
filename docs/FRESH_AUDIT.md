@@ -9,7 +9,7 @@ Audited the live `main`, `beta`, and `legacy-stable` trees; latest Actions runs;
 - `main` is protected.
 - `beta` contains the clean-room platform-neutral Python core and tests.
 - `legacy-stable` contains the original It's Giving source and isolated Windows packaging workflow.
-- PRs #6–#15 are merged; no open PRs remain after the latest documentation and frame-pipeline updates.
+- PRs #6–#17 are merged; no open PRs remain after the latest documentation and reaction-pipeline updates.
 - Several old topic branches remain after their PRs were squash-merged. They are candidates for deletion after a final uniqueness check; branch deletion is not exposed by the connected GitHub actions used here.
 - The only existing GitHub Release is the earlier source-only `Legacy-Stable` release. The new EXE is an Actions artifact, not a permanent release.
 - No clean-room Windows app, Android client, or product website source exists in this repository.
@@ -17,8 +17,9 @@ Audited the live `main`, `beta`, and `legacy-stable` trees; latest Actions runs;
 ## Latest clean-room Beta increment
 
 - Added immutable `FramePacket`, `FrameSource`/`FrameSink` adapter protocols, and a thread-safe single-slot `LatestFrameBuffer` that replaces stale unread frames and rejects out-of-order sequence/timestamp values.
-- Added six tests covering validation, stale-frame replacement, ordering, close behavior and timeout validation.
-- [Beta CI run 53298370935](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53298370935) passed lint and tests on Ubuntu and Windows.
+- Added `ReactionRouter` with manual priority/confidence tie-break and `ReactionScheduler` with 250 ms default delay (0–5000 ms configurable).
+- Hardened committed gesture-event validation. The core now has 21 deterministic tests.
+- [Beta CI run 53298939261](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53298939261) passed Ruff and all 21 tests on Ubuntu and Windows.
 
 ## What worked
 
