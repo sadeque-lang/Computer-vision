@@ -85,6 +85,23 @@ jobs:
             throw "Third-party license inventory was not generated."
           }
 
+      - name: Collect GPL corresponding source and license texts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force "third-party-source" | Out-Null
+          git clone --depth 1 --branch v0.15.0 --recurse-submodules https://github.com/letmaik/pyvirtualcam.git third-party-source/pyvirtualcam
+          $sourceCommit = (git -C third-party-source/pyvirtualcam rev-parse HEAD).Trim()
+          if ($sourceCommit -ne "dbac4732168c21f1337e30182957130f678aa058") {
+            throw "Unexpected pyvirtualcam source revision: $sourceCommit"
+          }
+          Set-Content "build-metadata/PYVIRTUALCAM_SOURCE_COMMIT.txt" "pyvirtualcam v0.15.0 / $sourceCommit" -Encoding UTF8
+          Copy-Item "third-party-source/pyvirtualcam/LICENSE" "build-metadata/PYVIRTUALCAM-GPL-2.0.txt"
+          Compress-Archive -Path "third-party-source/pyvirtualcam/*" -DestinationPath "build-metadata/PYVIRTUALCAM-CORRESPONDING-SOURCE.zip" -Force
+
+          $pystrayLicense = python -c "import importlib.metadata as m; d=m.distribution('pystray'); print(next(str(d.locate_file(f)) for f in d.files if str(f).endswith('COPYING.LGPL')))"
+          if (!(Test-Path $pystrayLicense)) { throw "pystray LGPL license text was not found." }
+          Copy-Item $pystrayLicense "build-metadata/PYSTRAY-LGPL-3.0.txt"
+
       - name: Build executable
         shell: pwsh
         run: |
@@ -105,12 +122,33 @@ jobs:
           Copy-Item "legacy/app/RELEASE_NOTES.md" "$out/RELEASE_NOTES.md"
           Copy-Item "build-metadata/PYTHON_DEPENDENCIES.txt" "$out/PYTHON_DEPENDENCIES.txt"
           Copy-Item "build-metadata/THIRD_PARTY_DEPENDENCIES.md" "$out/THIRD_PARTY_DEPENDENCIES.md"
+          Copy-Item "build-metadata/PYVIRTUALCAM-CORRESPONDING-SOURCE.zip" "$out/PYVIRTUALCAM-CORRESPONDING-SOURCE.zip"
+          Copy-Item "build-metadata/PYVIRTUALCAM_SOURCE_COMMIT.txt" "$out/PYVIRTUALCAM_SOURCE_COMMIT.txt"
+          $licenseDir = Join-Path $out "THIRD_PARTY_LICENSES"
+          New-Item -ItemType Directory -Force $licenseDir | Out-Null
+          Copy-Item "build-metadata/PYVIRTUALCAM-GPL-2.0.txt" "$licenseDir/pyvirtualcam-GPL-2.0.txt"
+          Copy-Item "build-metadata/PYSTRAY-LGPL-3.0.txt" "$licenseDir/pystray-LGPL-3.0.txt"
+
+          $sourceOut = "Legacy-Stable-Corresponding-Source"
+          New-Item -ItemType Directory -Force $sourceOut | Out-Null
+          Get-ChildItem "legacy/app" -File | Where-Object { $_.Extension -in @(".py", ".bat", ".md", ".txt") } | Copy-Item -Destination $sourceOut -Force
+          Copy-Item "legacy/LICENSE" "$sourceOut/LICENSE"
+          Copy-Item "legacy/THIRD_PARTY_NOTICES.md" "$sourceOut/THIRD_PARTY_NOTICES.md"
+          Copy-Item "build-metadata/PYTHON_DEPENDENCIES.txt" "$sourceOut/PYTHON_DEPENDENCIES.txt"
+          Copy-Item "build-metadata/THIRD_PARTY_DEPENDENCIES.md" "$sourceOut/THIRD_PARTY_DEPENDENCIES.md"
+          Copy-Item "build-metadata/PYVIRTUALCAM-CORRESPONDING-SOURCE.zip" "$sourceOut/PYVIRTUALCAM-CORRESPONDING-SOURCE.zip"
+          Copy-Item "build-metadata/PYVIRTUALCAM_SOURCE_COMMIT.txt" "$sourceOut/PYVIRTUALCAM_SOURCE_COMMIT.txt"
+          Copy-Item "build-metadata/PYVIRTUALCAM-GPL-2.0.txt" "$sourceOut/PYVIRTUALCAM-GPL-2.0.txt"
+          Compress-Archive -Path "$sourceOut/*" -DestinationPath "$out/CORRESPONDING_SOURCE.zip" -Force
+
           @"
           GestureVision Studio — Legacy Stable
 
           Run ItsGiving-Legacy-Stable.exe from this folder.
           On first launch the application downloads its MediaPipe task models.
           No user reaction images or GIFs are included; add your own media.
+          This package includes GPL-2.0 pyvirtualcam and its corresponding source.
+          See THIRD_PARTY_NOTICES.md and CORRESPONDING_SOURCE.zip.
           This legacy build still requires validation on the target Windows PC.
           "@ | Set-Content "$out/README.txt" -Encoding UTF8
 
@@ -121,6 +159,11 @@ jobs:
             "$out/RELEASE_NOTES.md",
             "$out/PYTHON_DEPENDENCIES.txt",
             "$out/THIRD_PARTY_DEPENDENCIES.md",
+            "$out/PYVIRTUALCAM-CORRESPONDING-SOURCE.zip",
+            "$out/PYVIRTUALCAM_SOURCE_COMMIT.txt",
+            "$out/THIRD_PARTY_LICENSES/pyvirtualcam-GPL-2.0.txt",
+            "$out/THIRD_PARTY_LICENSES/pystray-LGPL-3.0.txt",
+            "$out/CORRESPONDING_SOURCE.zip",
             "$out/README.txt"
           )
           foreach ($path in $requiredPackageFiles) {
