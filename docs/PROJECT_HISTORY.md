@@ -26,23 +26,24 @@ Build a reliable Windows gesture-controlled camera/reaction application with OBS
 - Original legacy source added to isolated `legacy-stable` under its original MIT notice.
 - Virtual Hand Clone reviewed as research only.
 
-### 2027-01-02 — build, audit and first pipeline implementation
+### 2027-01-02 — build, audit and core pipeline
 
 - Re-audited branches, PRs, Actions, releases, uploaded archives and source.
-- Corrected source scanner, release checkout, frozen EXE preflight, dependency licenses and contaminated build environment.
+- Corrected legacy source scanner, release checkout, frozen EXE preflight, dependency licenses and contaminated build environment.
 - Final Legacy Windows build run 53297265873 passed. Artifact 18465666495 was inspected and checksum-verified; GPL/LGPL notices and corresponding source are included.
-- PRs #6–#15 merged. Main remains protected; no open PRs remain.
-- Beta frame-pipeline CI run 53298370935 passed on Ubuntu and Windows; docs-sync CI run 53298528463 also passed.
-- Remaining cleanup: obsolete topic branches from squash-merged PRs still exist remotely and need pruning.
-- Removed duplicate legacy upload-instruction files and stale placeholders; rewrote the legacy app README as a real source/build guide.
-- Began the clean-room frame pipeline: added immutable `FramePacket`, `FrameSource`/`FrameSink` protocols and a thread-safe single-slot `LatestFrameBuffer` that drops stale frames and rejects out-of-order input. Added six focused tests; run 53298370935 passed Ruff and the full test suite on Ubuntu and Windows.
+- PRs #6–#17 merged; main remains protected. Obsolete topic branches from merged PRs remain for manual pruning; no open PRs remain.
+- Removed duplicate legacy upload instructions and stale placeholders; rewrote legacy README/checklist to reflect the actual build and release state.
+- Added immutable `FramePacket`, `FrameSource`/`FrameSink` protocols and thread-safe single-slot `LatestFrameBuffer`.
+- Added `ReactionRouter` with manual priority and confidence tie-break, plus `ReactionScheduler` with 250 ms default delay and 0–5000 ms range.
+- Hardened committed `GestureEvent` validation.
+- First reaction module CI attempt failed Ruff import modernization/order checks. Fixed imports; [run 53298939261](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53298939261) passed Ruff and 21 tests on Ubuntu and Windows.
 
 ## What worked
 
 - Branch separation and protected main.
 - Clean-room core CI on Ubuntu and Windows.
 - Legacy dependency installation, PyInstaller, source-only scan, isolated build environment, license inventory, corresponding-source collection, artifact upload and checksum verification.
-- Platform-neutral frame pipeline contract is now in Beta, with explicit bounded-buffer behavior.
+- Frame contracts, stale-frame dropping, priority routing and delayed reaction scheduling now have deterministic tests.
 
 ## What failed
 
@@ -52,6 +53,7 @@ Build a reliable Windows gesture-controlled camera/reaction application with OBS
 - Frozen EXE preflight incorrectly assumed `sys.executable` was Python.
 - The original dependency notice mislabeled pyvirtualcam's license.
 - Initial dependency inventory included runner-global packages.
+- Initial reaction module failed Ruff because imports were not in the required standard order; corrected and verified green.
 
 ## What not to repeat
 
