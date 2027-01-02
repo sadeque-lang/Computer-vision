@@ -1,20 +1,20 @@
 # GitHub Actions workflows
 
-## Current workflows
+## Current
 
-- `ci.yml` on `beta`: Ruff lint and deterministic core tests on Ubuntu and Windows.
-- `legacy-stable-windows.yml` on `legacy-stable`: one-time Windows x64 PyInstaller package. It checks source inputs for user media/model files, creates a clean Python 3.12 virtual environment, installs pinned runtime/build dependencies, generates an installed dependency/license inventory, retrieves exact pyvirtualcam corresponding source, builds the EXE, verifies package/license/source files, writes SHA-256, and uploads an Actions artifact.
-- The legacy publish job is separate and has `contents: write` only when a deliberate `release:` commit is pushed. Ordinary builds never publish a GitHub Release.
+- `beta/.github/workflows/ci.yml`: Ruff lint and deterministic core tests on Ubuntu and Windows.
+- `legacy-stable/.github/workflows/legacy-stable-windows.yml`: isolated Windows x64 PyInstaller build. Uses Python 3.12 venv and pinned dependencies; validates source inputs; inventories licenses; collects exact pyvirtualcam corresponding source; verifies package and SHA-256; uploads an Actions artifact.
+- Legacy publish is a separate job triggered only by an intentional `release:` commit on `legacy-stable`. It has `contents: write`; ordinary builds do not publish releases.
 
-## Release safety
+## Safety
 
-- Legacy workflow checks out `legacy-stable` explicitly and does not build clean-room Beta source.
-- Source scan runs before PyInstaller. Third-party dependency bundles may contain icons/sample resources; those are not user reaction media.
-- pyvirtualcam is GPL-2.0 and pystray is LGPL-3.0; the package carries their notices and corresponding source material.
-- Main branch is protected; workflow definitions on main change through PRs.
+- Legacy workflow checks out `legacy-stable` explicitly and never builds clean-room Beta.
+- Source scanning happens before PyInstaller; third-party bundled resources are not user reaction assets.
+- pyvirtualcam is GPL-2.0 and pystray LGPL-3.0; required notices and source materials are packaged.
+- Main is protected; workflow changes on main go through PRs.
 
-## Planned workflows
+## Planned
 
-- Clean-room Windows Beta package after a Windows app entry point exists.
-- Android Beta APK after the mobile camera/inference stack is selected and validated.
-- Stable publishing only after explicit approval of a specific tested Beta tag.
+- Clean-room Windows Beta package after an app entry point exists.
+- Android debug APK after camera/inference stack selection.
+- Stable publish only after explicit approval of a specific tested Beta tag.
