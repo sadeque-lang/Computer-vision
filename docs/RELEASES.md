@@ -5,32 +5,32 @@
 ### Beta
 
 - Branch: `beta`; active implementation and test channel.
+- Current deliverable is the platform-neutral Python core, not a Windows desktop application.
+- [Clean Beta package workflow](https://github.com/sadeque-lang/GestureVision-Studio/actions/workflows/clean-beta-package.yml) verifies on Ubuntu and Windows, then builds wheel and source archive.
+- Latest successful package: [run 53299627743](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53299627743), artifact ID `18466421823`.
 - Tags use `vX.Y.Z-beta.N`.
-- Current Beta is only the platform-neutral core and tests.
 
 ### Stable
 
 - Tags use `vX.Y.Z`.
-- Requires explicit user approval of the exact tested Beta tag, successful platform acceptance, dependency notices, and release review.
+- Requires explicit user approval of the exact tested Beta tag, platform acceptance, dependency notices and release review.
 - A green CI run alone is not approval.
 
 ## Separate Legacy Stable track
 
 - Branch: `legacy-stable`.
-- Preserves the original It's Giving application source under its original MIT notice.
-- One-time Windows x64 package; not the clean-room app or a Beta promotion.
-- Workflow: `.github/workflows/legacy-stable-windows.yml`.
-- Build uses Python 3.12 in an isolated virtual environment, pinned runtime dependencies, PyInstaller 6.22.3, and pip-licenses 5.5.5.
-- Package includes dependency/version/license inventory, exact pyvirtualcam v0.15.0 source (including submodules), GPL-2.0 text, pystray LGPL-3.0 text, and a corresponding-source archive.
-- `pyvirtualcam 0.15.0` is GPL-2.0; `pystray 0.19.5` is LGPL-3.0. The app source keeps its MIT notice, but the combined binary must comply with bundled component licenses.
+- Preserves original It's Giving application source under its original MIT notice.
+- One-time Windows x64 release: [legacy-v1.0.0](https://github.com/sadeque-lang/GestureVision-Studio/releases/tag/legacy-v1.0.0).
+- Publication was explicitly approved by the repository owner.
+- Release workflow: `.github/workflows/legacy-stable-windows.yml`; successful [run 53299532220](https://github.com/sadeque-lang/GestureVision-Studio/actions/runs/53299532220).
+- Release assets: `ItsGiving-Legacy-Stable-Windows-x64.zip` and `SHA256SUMS.txt`.
+- Package includes dependency/version/license inventory, exact pyvirtualcam v0.15.0 source (including submodules), GPL-2.0 text, pystray LGPL-3.0 text and corresponding-source archive.
+- `pyvirtualcam 0.15.0` is GPL-2.0; `pystray 0.19.5` is LGPL-3.0. The app source keeps its MIT notice, while the combined binary complies with bundled component licenses.
 - PyInstaller's GPL-2.0 license includes a bootloader exception for generated application bundles, subject to dependency license compliance.
-- A separate publish job has `contents: write` permission only when a deliberate `release:` commit is pushed and the build job succeeds.
-- Do not publish until the user explicitly approves the GPL-compatible binary distribution and the package has passed target-PC acceptance.
-- The existing release named `Legacy-Stable` contains only the earlier source ZIP, not the Windows executable.
 
 ## Release safety
 
-- No user reaction media, personal calibration data, local virtualenv, or bundled model weights.
+- No user reaction media, personal calibration data, local virtualenv or bundled model weights.
 - The app downloads MediaPipe task models at first launch; model terms are separate from package licensing.
-- Target-PC webcam, tray, inference, and OBS behavior must be tested before calling the build hardware-accepted.
-- Build permissions remain read-only; only the gated publish job gets `contents: write`.
+- Target-PC webcam, tray, inference and OBS behavior still require physical validation.
+- Build permissions are read-only; only the gated publish job gets `contents: write`.
