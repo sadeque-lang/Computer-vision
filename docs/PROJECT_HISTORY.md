@@ -20,36 +20,31 @@ Build a reliable Windows gesture-controlled camera/reaction application with OBS
 
 ### 2027-01-01 — repository and clean-room foundation
 
-- Repository renamed to `sadeque-lang/GestureVision-Studio`.
-- Protected `main` established.
+- Repository renamed to `sadeque-lang/GestureVision-Studio`; protected `main` established.
 - Apache-2.0 clean-room governance and release boundaries documented.
 - Beta platform-neutral core and cross-platform CI added.
-- Seven deterministic core tests and Ruff lint passed on Ubuntu/Windows.
 - Original legacy source added to isolated `legacy-stable` under its original MIT notice.
 - Virtual Hand Clone reviewed as research only.
 
-### 2027-01-02 — build, license and repository audit
+### 2027-01-02 — build, audit and first pipeline implementation
 
 - Re-audited branches, PRs, Actions, releases, uploaded archives and source.
-- Run 53172706127 exposed an incorrect scanner design: it scanned dependency resources after PyInstaller rather than user source inputs.
-- Run 53295621847 passed the corrected source-only scan and package flow.
-- Run 53296288622 built and uploaded the Windows package but its release job failed because the publish runner lacked a local Git checkout. Checkout was added; subsequent ordinary builds skipped publishing as intended.
-- Static audit found a frozen-runtime preflight issue: `sys.executable -c` would relaunch the packaged EXE. Frozen builds now skip that subprocess.
-- Dependency inventory showed pyvirtualcam is GPL-2.0 and pystray LGPL-3.0, not MIT. Notices, license texts and corresponding-source archives were added.
-- Build moved into a clean Python 3.12 virtual environment and runtime/build dependencies were pinned.
-- Final Windows build run 53297265873 passed. Artifact 18465666495 was downloaded, inspected and checksum-verified.
-- PRs #6–#13 merged. Main remains protected; latest recorded Beta CI run 53297848822 passed.
-- Legacy repository cleanup removed duplicate upload-instruction files and stale placeholders; the legacy app README now describes the actual source/build layout.
+- Corrected source scanner, release checkout, frozen EXE preflight, dependency licenses and contaminated build environment.
+- Final Legacy Windows build run 53297265873 passed. Artifact 18465666495 was inspected and checksum-verified; GPL/LGPL notices and corresponding source are included.
+- PRs #6–#14 merged. Main remains protected.
+- Removed duplicate legacy upload-instruction files and stale placeholders; rewrote the legacy app README as a real source/build guide.
+- Began the clean-room frame pipeline: added immutable `FramePacket`, `FrameSource`/`FrameSink` protocols and a thread-safe single-slot `LatestFrameBuffer` that drops stale frames and rejects out-of-order input. Added six focused tests; CI result is pending at the time of this update.
 
 ## What worked
 
 - Branch separation and protected main.
 - Clean-room core CI on Ubuntu and Windows.
 - Legacy dependency installation, PyInstaller, source-only scan, isolated build environment, license inventory, corresponding-source collection, artifact upload and checksum verification.
+- Platform-neutral frame pipeline contract is now in Beta, with explicit bounded-buffer behavior.
 
 ## What failed
 
-- Early Actions runs failed before runner allocation; exact causes were unavailable.
+- Early Actions runs failed before runner allocation; exact causes unavailable.
 - A post-build scan rejected dependency-bundled resources.
 - A release job lacked a local checkout.
 - Frozen EXE preflight incorrectly assumed `sys.executable` was Python.
@@ -67,7 +62,7 @@ Build a reliable Windows gesture-controlled camera/reaction application with OBS
 ## Current decisions
 
 - `main`: protected governance/documentation branch.
-- `beta`: only active clean-room product-development branch.
+- `beta`: active clean-room product-development branch.
 - `legacy-stable`: separate one-time legacy preservation/build track.
 - Stable promotion requires explicit approval of an exact tested Beta tag.
 - Legacy binary publication requires explicit GPL-compatible distribution approval and physical Windows acceptance.
