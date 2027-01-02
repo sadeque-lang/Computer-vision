@@ -1,21 +1,14 @@
-# GestureVision Studio — Legacy Stable
+# Legacy Stable
 
-This directory contains the one-time legacy application release, isolated from the clean-room Beta implementation.
+This directory contains the one-time original It's Giving application source and its Windows x64 packaging workflow. It is isolated from clean-room Beta/Stable.
 
-## Required upload locations
+- Source: `app/`
+- Original application license: `LICENSE` (MIT)
+- Dependency notices: `THIRD_PARTY_NOTICES.md`
+- Build workflow: `.github/workflows/legacy-stable-windows.yml`
 
-Upload these files from the media-free source archive:
+The hosted Windows build produced and verified an Actions artifact (run 53297265873). It has not yet been published as a permanent EXE release and has not been accepted on physical target hardware.
 
-- `app/its_giving_v2.py`
-- `app/its_giving.py`
-- `app/requirements.txt`
-- `app/setup_windows.bat`
-- `app/run_windows.bat`
-- `app/calibrate_windows.bat`
-- `app/README.md`
-- `LICENSE`
-- `THIRD_PARTY_NOTICES.md`
+Do not add user reaction media, calibration/custom gesture data, local configuration, virtual environments, recordings or model weights. The app downloads MediaPipe task models at first launch.
 
-Do not upload reaction images or GIFs, including “Absolute Cinema”; personal calibration/custom-gesture data; virtual environments; bytecode; or bundled model weights.
-
-The GitHub Actions workflow `.github/workflows/legacy-stable-windows.yml` builds the Windows x64 package after the required files are committed.
+The combined binary includes GPL-2.0 pyvirtualcam and LGPL-3.0 pystray. Keep the corresponding source and license materials with any binary distribution. Do not merge this source into clean-room Beta/Stable.
