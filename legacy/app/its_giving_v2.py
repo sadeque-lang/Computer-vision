@@ -89,7 +89,12 @@ MODELS = {
     "hand_landmarker.task": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
     "pose_landmarker_lite.task": "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
 }
-HERE = os.path.dirname(os.path.abspath(__file__))
+# In a PyInstaller onedir build, keep user-writable state beside the EXE,
+# not inside the bundled _internal runtime directory.
+if getattr(sys, "frozen", False):
+    HERE = os.path.dirname(os.path.abspath(sys.executable))
+else:
+    HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def ensure_models():
@@ -106,7 +111,11 @@ def ensure_models():
 
 
 def preflight(model_path):
-    """Open a detector in a throwaway subprocess: bad macOS builds abort() uncatchably."""
+    """Check source-mode interpreter startup; frozen bundles initialize detectors in-process."""
+    if getattr(sys, "frozen", False):
+        # In a PyInstaller build sys.executable is this application, not python.exe.
+        # Spawning it with -c would relaunch the app and fail argument parsing.
+        return
     code = (
         "import sys\n"
         "from mediapipe.tasks import python as t\n"
